@@ -1,1 +1,3 @@
-/* Site styles are added in step 4 (legacy style.css, unchanged). No Tailwind. */
+/* Global styles. style.css is the legacy stylesheet, unchanged. No Tailwind. */
+@import './style.css';
+@import './loader.css';
