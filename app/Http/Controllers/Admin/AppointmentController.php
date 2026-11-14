@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\AppointmentStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Appointment;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+final class AppointmentController extends Controller
+{
+    /** Allowed admin transitions: from => [to, …]. */
+    private const TRANSITIONS = [
+        'pending' => ['confirmed', 'cancelled'],
+        'confirmed' => ['completed', 'cancelled'],
+        'cancelled' => [],
+        'completed' => [],
+    ];
+
+    public function index(Request $request): View
+    {
+        $tz = config('shop.timezone');
+        $filters = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'status' => ['nullable', Rule::in(['open', 'all', ...array_column(AppointmentStatus::cases(), 'value')])],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $from = $filters['from'] ?? CarbonImmutable::now($tz)->toDateString();
+        $status = $filters['status'] ?? 'open';
+
+        $query = Appointment::query()
+            ->with('services')
+            ->where('starts_at', '>=', CarbonImmutable::parse($from, $tz)->startOfDay()->utc())
+            ->orderBy('starts_at');
+
+        if (! empty($filters['to'])) {
+            $query->where('starts_at', '<', CarbonImmutable::parse($filters['to'], $tz)->addDay()->startOfDay()->utc());
+        }
+
+        match ($status) {
+            'all' => null,
+            'open' => $query->blocking(),
+            default => $query->where('status', $status),
+        };
+
+        if (! empty($filters['q'])) {
+            $term = '%'.str_replace(['%', '_'], ['\%', '\_'], $filters['q']).'%';
+            $id = preg_match('/^KH-\d{4}-0*(\d+)$/i', trim($filters['q']), $m) ? (int) $m[1] : null;
+            $query->where(fn ($q) => $q
+                ->where('vehicle_plate', 'like', $term)
+                ->orWhere('customer_name', 'like', $term)
+                ->orWhere('email', 'like', $term)
+                ->orWhere('phone', 'like', $term)
+                ->when($id, fn ($q) => $q->orWhere('id', $id)));
+        }
+
+        return view('admin.appointments.index', [
+            'appointments' => $query->paginate(50)->withQueryString(),
+            'filters' => ['from' => $from, 'to' => $filters['to'] ?? '', 'status' => $status, 'q' => $filters['q'] ?? ''],
+            'statuses' => AppointmentStatus::cases(),
+            'transitions' => self::TRANSITIONS,
+        ]);
+    }
+
+    public function updateStatus(Request $request, Appointment $appointment): RedirectResponse
+    {
+        $allowed = self::TRANSITIONS[$appointment->status->value];
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in($allowed)],
+        ], [
+            'status.in' => 'Dieser Statuswechsel ist nicht möglich.',
+            'status.required' => 'Dieser Statuswechsel ist nicht möglich.',
+        ]);
+
+        $status = AppointmentStatus::from($data['status']);
+        $appointment->update([
+            'status' => $status,
+            'cancelled_at' => $status === AppointmentStatus::Cancelled ? CarbonImmutable::now() : $appointment->cancelled_at,
+        ]);
+
+        return back()->with('status', "Termin {$appointment->reference}: {$status->label()}.");
+    }
+}

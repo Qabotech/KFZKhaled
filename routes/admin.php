@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,4 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
 
     Route::redirect('/', '/admin/termine');
+
+    Route::get('termine', [AppointmentController::class, 'index'])->name('appointments.index');
+    Route::post('termine/{appointment}/status', [AppointmentController::class, 'updateStatus'])->name('appointments.status');
 });
