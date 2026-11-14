@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers\Appointments;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Appointments\AvailabilityRequest;
+use App\Models\Service;
+use App\Services\Appointments\SlotEngine;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * JSON endpoints for the booking wizard (resources/js/booking).
+ * Shop data always comes from config/shop.php.
+ */
+final class BookingApiController extends Controller
+{
+    public function __construct(private readonly SlotEngine $slots) {}
+
+    public function bootstrap(): JsonResponse
+    {
+        $shop = config('shop');
+        $today = CarbonImmutable::now($shop['timezone'])->startOfDay();
+
+        return response()->json([
+            'shop' => [
+                'name' => $shop['name'],
+                'address' => [
+                    'street' => $shop['address']['street'],
+                    'zipCity' => $shop['address']['zip_city'],
+                    'country' => $shop['address']['country'],
+                ],
+                'phone' => $shop['phone'],
+                'email' => $shop['email'],
+                'timezone' => $shop['timezone'],
+                'openingHours' => $shop['opening_hours'],
+            ],
+            'booking' => [
+                'slotStepMinutes' => $shop['booking']['slot_step_minutes'],
+                'minLeadMinutes' => $shop['booking']['min_lead_minutes'],
+                'today' => $today->toDateString(),
+                'lastBookableDay' => $today->addDays($shop['booking']['horizon_days'])->toDateString(),
+            ],
+            'services' => Service::query()->active()->ordered()->get()->map(fn (Service $service): array => [
+                'id' => $service->id,
+                'name' => $service->name,
+                'description' => $service->description,
+                'durationMinutes' => $service->duration_minutes,
+                'priceFrom' => $service->price_from !== null ? (float) $service->price_from : null,
+            ]),
+            'turnstile' => [
+                'enabled' => (bool) $shop['turnstile']['enabled'],
+                'siteKey' => $shop['turnstile']['enabled'] ? config('services.turnstile.site_key') : null,
+            ],
+        ]);
+    }
+
+    public function days(AvailabilityRequest $request): JsonResponse
+    {
+        $duration = $this->slots->durationFor($request->serviceIds());
+
+        return response()->json([
+            'month' => $request->validated('month'),
+            'durationMinutes' => $duration,
+            'days' => $this->slots->daysFor($request->validated('month'), $duration),
+        ]);
+    }
+
+    public function slots(AvailabilityRequest $request): JsonResponse
+    {
+        $duration = $this->slots->durationFor($request->serviceIds());
+
+        return response()->json([
+            'date' => $request->validated('date'),
+            'durationMinutes' => $duration,
+            'slots' => $this->slots->slotsFor($request->validated('date'), $duration),
+        ]);
+    }
+}
