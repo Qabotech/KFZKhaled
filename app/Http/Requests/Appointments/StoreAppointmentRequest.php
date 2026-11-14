@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Appointments;
 
 use App\Rules\GermanLicensePlate;
+use App\Rules\Turnstile;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -53,6 +54,10 @@ class StoreAppointmentRequest extends FormRequest
             'privacy' => ['accepted'],
             // Honeypot: real users never see or fill this field.
             'website' => ['nullable', 'string', 'max:255'],
+            // Optional Cloudflare Turnstile (config/shop.php → turnstile.enabled).
+            'turnstile_token' => config('shop.turnstile.enabled')
+                ? ['bail', 'required', 'string', new Turnstile($this->ip())]
+                : ['nullable'],
         ];
     }
 
@@ -76,6 +81,7 @@ class StoreAppointmentRequest extends FormRequest
             'phone.required' => 'Bitte geben Sie Ihre Telefonnummer ein.',
             'phone.regex' => 'Bitte geben Sie eine gültige Telefonnummer ein.',
             'privacy.accepted' => 'Bitte stimmen Sie der Datenschutzerklärung zu.',
+            'turnstile_token.required' => 'Bitte bestätigen Sie die Sicherheitsprüfung.',
             '*.max' => ':Attribute darf höchstens :max Zeichen lang sein.',
             '*.string' => ':Attribute ist ungültig.',
         ];
