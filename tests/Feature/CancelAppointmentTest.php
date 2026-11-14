@@ -53,6 +53,16 @@ class CancelAppointmentTest extends TestCase
         $this->get('/termin/not-a-uuid/stornieren')->assertNotFound();
     }
 
+    public function test_booking_pages_make_no_google_fonts_request(): void
+    {
+        foreach (['/termin', '/termin/'.Str::uuid().'/stornieren'] as $uri) {
+            $this->get($uri)->assertOk()->assertDontSee('fonts.googleapis.com', false);
+        }
+
+        // Pages not yet migrated keep their legacy font.
+        $this->get('/impressum')->assertSee('fonts.googleapis.com', false);
+    }
+
     public function test_public_pages_still_set_no_cookies(): void
     {
         foreach (['/', '/termin', '/termin/'.Str::uuid().'/stornieren'] as $uri) {

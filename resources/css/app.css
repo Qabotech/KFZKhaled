@@ -8,3 +8,6 @@
 @import './restyle/home.css';
 @import './components/typography.css';
 @import './components/cookie-consent.css';
+
+/* Appointment booking (/termin): scoped to .booking. */
+@import './components/booking.css';
