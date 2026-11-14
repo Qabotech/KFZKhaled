@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Appointments\CancelAppointmentController;
 use App\Http\Controllers\SpaController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,28 @@ Route::get('/', [SpaController::class, 'show'])->defaults('page', 'home')->name(
 Route::get('/impressum', [SpaController::class, 'show'])->defaults('page', 'impressum')->name('impressum');
 Route::get('/datenschutz', [SpaController::class, 'show'])->defaults('page', 'datenschutz')->name('datenschutz');
 Route::get('/agb', [SpaController::class, 'show'])->defaults('page', 'agb')->name('agb');
+
+/*
+|--------------------------------------------------------------------------
+| Appointment booking ("Termin vereinbaren")
+|--------------------------------------------------------------------------
+| The wizard and the cancel page are Vue pages; data comes from routes/api.php.
+| The cancel POST is authorised by the unguessable token (this group has no
+| session/CSRF by design, see bootstrap/app.php).
+*/
+
+Route::name('appointments.')->group(function () {
+    Route::get('/termin', [SpaController::class, 'show'])->defaults('page', 'termin')->name('wizard');
+
+    Route::get('/termin/{token}/stornieren', [CancelAppointmentController::class, 'show'])
+        ->whereUuid('token')
+        ->name('cancel.show');
+
+    Route::post('/termin/{token}/stornieren', CancelAppointmentController::class)
+        ->whereUuid('token')
+        ->middleware('throttle:10,1')
+        ->name('cancel');
+});
 
 /*
 |--------------------------------------------------------------------------

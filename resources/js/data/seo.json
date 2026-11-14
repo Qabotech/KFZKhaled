@@ -24,6 +24,17 @@
             "title": "AGB - Kfz Meisterbetrieb Khaled",
             "description": "Allgemeine Geschäftsbedingungen des Kfz Meisterbetriebs Khaled in Waldkappel."
         },
+        "termin": {
+            "path": "/termin",
+            "title": "Termin vereinbaren - Kfz Meisterbetrieb Khaled",
+            "description": "Werkstatttermin online buchen beim Kfz Meisterbetrieb Khaled in Waldkappel: Leistung wählen, Wunschtermin aussuchen, fertig."
+        },
+        "terminStornieren": {
+            "path": null,
+            "title": "Termin stornieren - Kfz Meisterbetrieb Khaled",
+            "description": "Gebuchten Werkstatttermin beim Kfz Meisterbetrieb Khaled stornieren.",
+            "robots": "noindex"
+        },
         "notFound": {
             "path": null,
             "title": "Seite nicht gefunden - Kfz Meisterbetrieb Khaled",
