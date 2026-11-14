@@ -139,6 +139,15 @@ class CreateAppointmentTest extends TestCase
         $this->assertSame(0, Appointment::count());
     }
 
+    public function test_browsing_slots_does_not_use_up_the_booking_limit(): void
+    {
+        for ($i = 0; $i < 20; $i++) {
+            $this->getJson('/api/appointments/slots?date=2027-03-29&services[]='.$this->service->id)->assertOk();
+        }
+
+        $this->postJson('/api/appointments', $this->payload())->assertCreated();
+    }
+
     public function test_post_is_rate_limited_to_five_per_minute(): void
     {
         for ($i = 0; $i < 5; $i++) {

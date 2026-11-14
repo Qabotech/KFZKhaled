@@ -34,7 +34,7 @@ Route::name('appointments.')->group(function () {
 
     Route::post('/termin/{token}/stornieren', CancelAppointmentController::class)
         ->whereUuid('token')
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:appointments-cancel')
         ->name('cancel');
 });
 
