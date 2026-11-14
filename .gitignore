@@ -2,3 +2,7 @@
 git
 git.pub
 *.pub
+node_modules/
+vendor/
+public/build/
+public/hot
