@@ -29,7 +29,11 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
             ...init,
             headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
         });
-    } catch {
+    } catch (error) {
+        // A deliberately aborted request (newer one started) is not a connection problem.
+        if ((error as Error).name === 'AbortError') {
+            throw error;
+        }
         throw new ApiError('Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung.', 0);
     }
 
