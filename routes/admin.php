@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BlockedSlotController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,4 +24,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('termine', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::post('termine/{appointment}/status', [AppointmentController::class, 'updateStatus'])->name('appointments.status');
+
+    Route::get('sperrzeiten', [BlockedSlotController::class, 'index'])->name('blocked-slots.index');
+    Route::post('sperrzeiten', [BlockedSlotController::class, 'store'])->name('blocked-slots.store');
+    Route::delete('sperrzeiten/{blockedSlot}', [BlockedSlotController::class, 'destroy'])->name('blocked-slots.destroy');
 });
