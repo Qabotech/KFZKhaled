@@ -1,0 +1,98 @@
+<script setup lang="ts">
+import { useBooking } from '../useBooking';
+import type { FieldErrors } from '../types';
+
+defineProps<{ errors: FieldErrors }>();
+
+const { state } = useBooking();
+</script>
+
+<template>
+    <fieldset class="booking-fieldset">
+        <legend class="booking-legend">Ihre Kontaktdaten</legend>
+
+        <div class="booking-field">
+            <label for="contact-name" class="booking-label">Name <span aria-hidden="true">*</span></label>
+            <input
+                id="contact-name"
+                v-model="state.contact.name"
+                class="booking-input"
+                type="text"
+                autocomplete="name"
+                maxlength="120"
+                required
+                :aria-invalid="errors.customer_name ? 'true' : undefined"
+                aria-describedby="contact-name-error"
+            >
+            <p v-if="errors.customer_name" id="contact-name-error" class="booking-error">{{ errors.customer_name }}</p>
+        </div>
+
+        <div class="booking-field">
+            <label for="contact-email" class="booking-label">E-Mail-Adresse <span aria-hidden="true">*</span></label>
+            <input
+                id="contact-email"
+                v-model="state.contact.email"
+                class="booking-input"
+                type="email"
+                autocomplete="email"
+                maxlength="190"
+                required
+                :aria-invalid="errors.email ? 'true' : undefined"
+                aria-describedby="contact-email-hint contact-email-error"
+            >
+            <p id="contact-email-hint" class="booking-hint">An diese Adresse senden wir die Bestätigung mit Stornierungslink.</p>
+            <p v-if="errors.email" id="contact-email-error" class="booking-error">{{ errors.email }}</p>
+        </div>
+
+        <div class="booking-field">
+            <label for="contact-phone" class="booking-label">Telefonnummer <span aria-hidden="true">*</span></label>
+            <input
+                id="contact-phone"
+                v-model="state.contact.phone"
+                class="booking-input"
+                type="tel"
+                autocomplete="tel"
+                maxlength="40"
+                required
+                :aria-invalid="errors.phone ? 'true' : undefined"
+                aria-describedby="contact-phone-error"
+            >
+            <p v-if="errors.phone" id="contact-phone-error" class="booking-error">{{ errors.phone }}</p>
+        </div>
+
+        <div class="booking-field">
+            <label for="contact-notes" class="booking-label">Anmerkungen <span class="booking-optional">(optional)</span></label>
+            <textarea
+                id="contact-notes"
+                v-model="state.contact.notes"
+                class="booking-input booking-textarea"
+                rows="4"
+                maxlength="1000"
+                placeholder="z. B. Geräusche, Warnleuchten, Wünsche"
+                :aria-invalid="errors.notes ? 'true' : undefined"
+                aria-describedby="contact-notes-error"
+            ></textarea>
+            <p v-if="errors.notes" id="contact-notes-error" class="booking-error">{{ errors.notes }}</p>
+        </div>
+
+        <div class="booking-field booking-field--checkbox">
+            <input
+                id="contact-privacy"
+                v-model="state.contact.privacy"
+                class="booking-checkbox"
+                type="checkbox"
+                required
+                :aria-invalid="errors.privacy ? 'true' : undefined"
+                aria-describedby="contact-privacy-error"
+            >
+            <label for="contact-privacy" class="booking-checkbox-label">
+                Ich habe die
+                <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung<span class="visually-hidden"> (öffnet in neuem Tab)</span></a>
+                gelesen und bin mit der Verarbeitung meiner Angaben zur Terminvereinbarung einverstanden. <span aria-hidden="true">*</span>
+            </label>
+            <p v-if="errors.privacy" id="contact-privacy-error" class="booking-error">{{ errors.privacy }}</p>
+        </div>
+
+        <p class="booking-hint"><span aria-hidden="true">*</span> Pflichtfeld</p>
+    </fieldset>
+</template>
