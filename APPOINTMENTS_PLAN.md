@@ -219,3 +219,29 @@ Before each edit to these files I'll grep for their imports and references again
 - `php artisan test`: SlotEngine unit tests (incl. DST, Friday break, blocks), create/validation/409/honeypot/throttle, mails (`Mail::fake`, .ics attached, cancel link), cancel flow, prune, admin auth (guest redirected, CSRF on admin only), and RoutesTest for the new pages. Also check that the public pages still send **no Set-Cookie**.
 - `npm run lint && npm run typecheck && npm run build`.
 - Manual run (`composer dev`) at 375 px and on desktop: book a Friday 12:00 slot with a 60-min service, which must not be offered because it would span the break. Then check that the mail appears in the log with the .ics, cancel it via the link, and confirm the slot is free again. Do the whole flow keyboard-only and check that the browser back button walks back through the steps.
+
+---
+
+## Implementation status (2026-11-14)
+
+All checklist steps are implemented on `feature/appointments`, each in its own commit. Tests, Pint, ESLint, vue-tsc and the Vite build pass. An end-to-end smoke test ran against a local server.
+
+### Deviations from the plan
+- **Mails are sent synchronously** (`App\Support\AppointmentMailer`), not queued. On shared hosting without a queue worker, queued mails would never leave. Failures are logged and don't undo the booking.
+- **Rate limits use named limiters** (`AppServiceProvider`: `appointments-read` 60/min, `appointments-store` 5/min, `appointments-cancel` 10/min, `admin-login` 5/min). A plain `throttle:N,M` shares one counter per IP across all routes, so browsing the calendar would have used up the 5 booking attempts.
+- **Cancel page route:** `GET /termin/{token}/stornieren` goes through `CancelAppointmentController@show`, which delegates to `SpaController`. Route parameters are passed positionally, so `{token}` can't be combined with a `page` default.
+- **Booking pages use self-hosted fonts.** `app.blade.php` and `legacyFonts.ts` were not loading Google Fonts only on home. They now skip it on `/termin` too, because the flow must not contact third parties (DSGVO).
+- **Past appointments:** `appointments:complete-past` also marks never-confirmed `pending` appointments as `cancelled`, so they are pruned too.
+- **The users migration also creates `sessions`**, because `SESSION_DRIVER` defaults to `database` when unset.
+- **`DatabaseSeeder` no longer creates a "Test User"**, since that would be a known admin credential.
+- Order: cancellation backend came before mail dispatch, because the mails link to the cancel route.
+
+### Go-live checklist (Hostinger)
+1. `.env`: DB credentials (MySQL), `APP_URL=https://kfzmeisterkhaled.de`, `MAIL_*` (SMTP), `SHOP_NOTIFICATION_EMAIL`, `SESSION_SECURE_COOKIE=true`.
+2. `php artisan migrate --force`, then `php artisan db:seed --class=ServiceSeeder --force`.
+3. `php artisan admin:create` asks for the password interactively.
+4. Under /admin/leistungen, set the real **durations and "ab" prices** (seeded with placeholders: 60 min, no price).
+5. Cron job: `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1` (retention and complete-past jobs).
+6. Datenschutzerklärung: add a section on booking-data processing (purpose, Art. 6(1)(b) GDPR, 12-month retention, mail provider). The legal text must come from the shop owner.
+7. `npm run build` and deploy `public/build`.
+8. Optional: Turnstile (`TURNSTILE_ENABLED`, keys). Mention Cloudflare in the privacy policy first.
