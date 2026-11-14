@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\SpaController;
 use App\Models\Appointment;
+use App\Support\AppointmentMailer;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,7 @@ final class CancelAppointmentController extends Controller
     }
 
     /** POST /termin/{token}/stornieren */
-    public function __invoke(Request $request, string $token): JsonResponse|RedirectResponse
+    public function __invoke(Request $request, AppointmentMailer $mailer, string $token): JsonResponse|RedirectResponse
     {
         $appointment = $this->find($token);
         $error = $this->cancellationError($appointment);
@@ -45,6 +46,8 @@ final class CancelAppointmentController extends Controller
                 'status' => AppointmentStatus::Cancelled,
                 'cancelled_at' => CarbonImmutable::now(),
             ]);
+
+            $mailer->cancelledByCustomer($appointment);
         }
 
         if (! $request->expectsJson()) {

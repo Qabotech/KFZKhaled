@@ -9,6 +9,7 @@ use App\Http\Requests\Appointments\StoreAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Services\Appointments\SlotEngine;
+use App\Support\AppointmentMailer;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 
@@ -80,7 +81,7 @@ final class BookingApiController extends Controller
         ]);
     }
 
-    public function store(StoreAppointmentRequest $request, CreateAppointment $create): JsonResponse
+    public function store(StoreAppointmentRequest $request, CreateAppointment $create, AppointmentMailer $mailer): JsonResponse
     {
         if ($request->isSpam()) {
             // Pretend success so bots don't learn about the honeypot. Nothing is stored or sent.
@@ -99,6 +100,8 @@ final class BookingApiController extends Controller
                 'message' => 'Dieser Termin ist leider nicht mehr verfügbar. Bitte wählen Sie eine andere Uhrzeit.',
             ], 409);
         }
+
+        $mailer->booked($appointment);
 
         return response()->json($this->summary($appointment), 201);
     }

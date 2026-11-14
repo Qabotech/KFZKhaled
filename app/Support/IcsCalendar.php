@@ -61,11 +61,13 @@ final class IcsCalendar
     {
         $folded = '';
         $current = '';
+        $limit = 75; // continuation lines start with a space, so they get 74
 
         foreach (mb_str_split($line) as $char) {
-            if (strlen($current) + strlen($char) > 75) {
+            if (strlen($current) + strlen($char) > $limit) {
                 $folded .= $current."\r\n ";
                 $current = '';
+                $limit = 74;
             }
             $current .= $char;
         }
