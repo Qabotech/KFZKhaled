@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { business } from '../data/business';
 import { useSamePageLink } from '../composables/useSamePageLink';
+import { openConsentSettings } from '../consent/consentManager';
 
 // Markup and classes ported 1:1 from legacy/footer.html.
 const navigationLinks = [
@@ -17,6 +20,11 @@ const resourceLinks = [
 ] as const;
 
 const scrollIfCurrent = useSamePageLink();
+
+// Cookie consent pilot: the banner exists on the home page only, so the
+// "Cookie-Einstellungen" link is shown there only. Show it everywhere on rollout.
+const route = useRoute();
+const consentPilot = computed(() => route.name === 'home');
 </script>
 
 <template>
@@ -55,6 +63,7 @@ const scrollIfCurrent = useSamePageLink();
                 </div>
                 <div class="footer-bottom">
                     <p>&copy; 2026 Kfz Meisterbetrieb Khaled. Alle Rechte vorbehalten.</p>
+                    <button v-if="consentPilot" type="button" class="cc-footer-link" @click="openConsentSettings()">Cookie-Einstellungen</button>
                 </div>
             </div>
         </footer>

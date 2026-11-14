@@ -85,6 +85,30 @@ class RoutesTest extends TestCase
         $this->get($from)->assertStatus(301)->assertRedirect($to);
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function allResponses(): array
+    {
+        return [
+            'home' => ['/'],
+            'impressum' => ['/impressum'],
+            'datenschutz' => ['/datenschutz'],
+            'agb' => ['/agb'],
+            'redirect' => ['/index.html'],
+            '404' => ['/does-not-exist'],
+        ];
+    }
+
+    #[DataProvider('allResponses')]
+    public function test_no_cookies_are_set_before_consent(string $uri): void
+    {
+        $response = $this->get($uri);
+
+        $this->assertSame([], $response->headers->getCookies(), "{$uri} must not set cookies");
+        $this->assertFalse($response->headers->has('Set-Cookie'), "{$uri} must not send Set-Cookie");
+    }
+
     public function test_home_does_not_load_google_fonts(): void
     {
         $this->get('/')->assertDontSee('fonts.googleapis.com', false)->assertDontSee('fonts.gstatic.com', false);

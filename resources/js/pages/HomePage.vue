@@ -3,6 +3,8 @@ import { onMounted, onUnmounted, ref } from 'vue';
 import { business, openWhatsApp, whatsapp } from '../data/business';
 import { useFadeInOnScroll } from '../composables/useFadeInOnScroll';
 import { useParallax } from '../composables/useParallax';
+import ConsentGate from '../components/ConsentGate.vue';
+import CookieConsent from '../components/CookieConsent.vue';
 
 // Markup and classes ported 1:1 from legacy/index.html (commented-out
 // sections omitted). Behaviour from legacy/script.js and the inline script.
@@ -162,11 +164,22 @@ onUnmounted(() => clearTimeout(heroTimer));
                     </div>
                 </div>
                 <div class="contact-map">
-                    <iframe :src="business.mapEmbedUrl"
-                        width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <!-- Google Maps sets cookies and contacts Google: blocked until "Marketing" is granted. -->
+                    <ConsentGate
+                        category="marketing"
+                        service="Google Maps"
+                        purpose="Hier zeigen wir Ihnen unseren Standort auf einer Karte von Google Maps."
+                        action-label="Karte laden"
+                    >
+                        <iframe :src="business.mapEmbedUrl"
+                            width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </ConsentGate>
                 </div>
 
             </div>
         </div>
     </section>
+
+    <!-- Cookie consent pilot: home page only. -->
+    <CookieConsent />
 </template>
