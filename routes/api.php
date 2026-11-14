@@ -16,4 +16,8 @@ Route::prefix('appointments')->name('appointments.')->group(function () {
         Route::get('days', [BookingApiController::class, 'days'])->name('days');
         Route::get('slots', [BookingApiController::class, 'slots'])->name('slots');
     });
+
+    Route::post('', [BookingApiController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('store');
 });

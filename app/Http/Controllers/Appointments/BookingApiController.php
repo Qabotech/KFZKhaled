@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Appointments;
 
+use App\Actions\CreateAppointment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Appointments\AvailabilityRequest;
+use App\Http\Requests\Appointments\StoreAppointmentRequest;
+use App\Models\Appointment;
 use App\Models\Service;
 use App\Services\Appointments\SlotEngine;
 use Carbon\CarbonImmutable;
@@ -75,5 +78,42 @@ final class BookingApiController extends Controller
             'durationMinutes' => $duration,
             'slots' => $this->slots->slotsFor($request->validated('date'), $duration),
         ]);
+    }
+
+    public function store(StoreAppointmentRequest $request, CreateAppointment $create): JsonResponse
+    {
+        if ($request->isSpam()) {
+            // Pretend success so bots don't learn about the honeypot. Nothing is stored or sent.
+            return response()->json(['reference' => sprintf('KH-%s-%06d', now()->format('Y'), random_int(1, 999999))], 201);
+        }
+
+        $appointment = $create->handle(
+            $request->safe()->only(['customer_name', 'email', 'phone', 'vehicle_plate', 'vehicle_make', 'vehicle_model', 'notes']),
+            $request->serviceIds(),
+            $request->localStart(),
+            $request->ip(),
+        );
+
+        if ($appointment === null) {
+            return response()->json([
+                'message' => 'Dieser Termin ist leider nicht mehr verfügbar. Bitte wählen Sie eine andere Uhrzeit.',
+            ], 409);
+        }
+
+        return response()->json($this->summary($appointment), 201);
+    }
+
+    /** Booking recap for the confirmation step and the cancel page. */
+    private function summary(Appointment $appointment): array
+    {
+        return [
+            'reference' => $appointment->reference,
+            'status' => $appointment->status->value,
+            'startsAt' => $appointment->localStart()->toIso8601String(),
+            'endsAt' => $appointment->localEnd()->toIso8601String(),
+            'services' => $appointment->services->pluck('name'),
+            'vehiclePlate' => $appointment->vehicle_plate,
+            'cancellationToken' => $appointment->cancellation_token,
+        ];
     }
 }
