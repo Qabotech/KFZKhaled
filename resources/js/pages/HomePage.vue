@@ -52,8 +52,9 @@ onUnmounted(() => clearTimeout(heroTimer));
                     aller Art – fachgerecht, transparent und mit 1 Jahr Garantie auf alle ausgeführten Arbeiten. Egal ob Inspektion, Klimaservice, Motoreninstandsetzung oder Reifendienst: Wir kümmern uns um Ihr Fahrzeug – schnell, zuverlässig und mit
                     Leidenschaft fürs Handwerk.
                 </p>
-                <button class="btn btn-primary btn-large Termin-btn" @click="openWhatsApp(whatsapp.booking)">Termin
-                        buchen</button>
+                <!-- Online booking (was a WhatsApp link: whatsapp.booking in data/business.ts). -->
+                <RouterLink class="btn btn-primary btn-large Termin-btn" :to="{ name: 'termin' }">Termin
+                        buchen</RouterLink>
             </div>
         </div>
     </section>
