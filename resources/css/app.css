@@ -1,3 +1,4 @@
 /* Global styles. style.css is the legacy stylesheet, unchanged. No Tailwind. */
 @import './style.css';
 @import './loader.css';
+@import './compat.css';
