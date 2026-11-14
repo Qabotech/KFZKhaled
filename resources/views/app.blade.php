@@ -29,7 +29,7 @@
 
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.ts'])
 </head>
 
 <body>
