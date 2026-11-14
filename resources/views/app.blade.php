@@ -22,9 +22,14 @@
     @endif
     <meta property="og:type" content="website">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    @if ($page !== 'home')
+        {{-- Legacy Inter from Google Fonts for pages not yet migrated to the self-hosted
+             fonts. The pilot (home) uses self-hosted fonts and makes no Google request.
+             Client-side navigation away from home adds this link: resources/js/legacyFonts.ts --}}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link id="legacy-google-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    @endif
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
 
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">

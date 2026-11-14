@@ -4,5 +4,6 @@
 @import './compat.css';
 @import './tokens.css';
 
-/* Futuristic restyle – pilot: home page only (scoped inside the file). */
+/* Futuristic restyle – pilot: home page only (scoped inside the files). */
 @import './restyle/home.css';
+@import './components/typography.css';

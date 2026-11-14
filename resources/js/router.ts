@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { applySeo, type PageKey } from './seo';
+import { ensureLegacyFonts } from './legacyFonts';
 import HomePage from './pages/HomePage.vue';
 import ImpressumPage from './pages/ImpressumPage.vue';
 import DatenschutzPage from './pages/DatenschutzPage.vue';
@@ -41,4 +42,5 @@ export const router = createRouter({
 
 router.afterEach((to) => {
     applySeo(to.meta.page);
+    ensureLegacyFonts(to.meta.page);
 });

@@ -85,6 +85,10 @@
     --surface-gradient: radial-gradient(120% 70% at 50% 0%, var(--accent-tint-8), transparent 60%);
     --card-gradient: linear-gradient(180deg, var(--neutral-850), var(--neutral-900));
 
+    /* ---- Type: families (self-hosted, see components/typography.css) ---- */
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Instrument Sans', system-ui, sans-serif;
+
     /* ---- Type: modular scale, ratio 1.2 ---- */
     --fs-0: 1rem;
     --fs-1: 1.2rem;

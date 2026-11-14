@@ -85,6 +85,18 @@ class RoutesTest extends TestCase
         $this->get($from)->assertStatus(301)->assertRedirect($to);
     }
 
+    public function test_home_does_not_load_google_fonts(): void
+    {
+        $this->get('/')->assertDontSee('fonts.googleapis.com', false)->assertDontSee('fonts.gstatic.com', false);
+    }
+
+    public function test_non_pilot_pages_keep_legacy_google_fonts(): void
+    {
+        foreach (['/impressum', '/datenschutz', '/agb'] as $uri) {
+            $this->get($uri)->assertSee('id="legacy-google-fonts"', false);
+        }
+    }
+
     public function test_unknown_url_returns_404_with_noindex_shell(): void
     {
         $response = $this->get('/does-not-exist');
