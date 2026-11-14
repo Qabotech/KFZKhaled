@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Http\Requests\Appointments\StoreAppointmentRequest;
 use App\Rules\GermanLicensePlate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -56,5 +57,21 @@ class GermanLicensePlateTest extends TestCase
     public function test_invalid_plates_fail(string $input): void
     {
         $this->assertFalse($this->passes($input));
+    }
+
+    /** The client regexes in resources/js/booking/validation.ts must match the server ones. */
+    public function test_client_patterns_match_the_server(): void
+    {
+        $ts = (string) file_get_contents(__DIR__.'/../../resources/js/booking/validation.ts');
+
+        $this->assertMatchesRegularExpression("/export const PLATE_PATTERN = '([^']+)';/", $ts);
+        preg_match("/export const PLATE_PATTERN = '([^']+)';/", $ts, $plate);
+        $this->assertSame(GermanLicensePlate::PATTERN, $plate[1]);
+
+        preg_match("/export const PHONE_PATTERN = '([^']+)';/", $ts, $phone);
+        // TS string literal escapes the backslash; PHP has delimiters.
+        $this->assertSame(StoreAppointmentRequest::PHONE_PATTERN, '/'.str_replace('\\\\', '\\', $phone[1]).'/');
+
+        $this->assertStringContainsString(GermanLicensePlate::MESSAGE, $ts);
     }
 }
