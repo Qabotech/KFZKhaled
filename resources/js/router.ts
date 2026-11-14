@@ -23,6 +23,12 @@ export const router = createRouter({
         { path: '/agb', name: 'agb', component: AgbPage, meta: { page: 'agb' } },
         // Lazy-loaded so the booking code is not part of the home bundle.
         { path: '/termin', name: 'termin', component: () => import('./pages/BookingPage.vue'), meta: { page: 'termin' } },
+        {
+            path: '/termin/:token([0-9a-fA-F-]{36})/stornieren',
+            name: 'terminStornieren',
+            component: () => import('./pages/CancelBookingPage.vue'),
+            meta: { page: 'terminStornieren' },
+        },
         { path: '/:pathMatch(.*)*', name: 'notFound', component: NotFoundPage, meta: { page: 'notFound' } },
     ],
     scrollBehavior(to, from, savedPosition) {
