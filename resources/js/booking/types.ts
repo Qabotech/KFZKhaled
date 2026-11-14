@@ -55,6 +55,8 @@ export interface BookingPayload {
     notes: string;
     privacy: boolean;
     website: string;
+    /** Only sent when Turnstile is enabled. */
+    turnstile_token?: string;
 }
 
 export interface BookingResult {

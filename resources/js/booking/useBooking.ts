@@ -28,6 +28,8 @@ function initialState() {
         contact: { name: '', email: '', phone: '', notes: '', privacy: false },
         /** Honeypot; stays empty for humans. */
         website: '',
+        /** Cloudflare Turnstile token (only if enabled in config/shop.php). */
+        turnstileToken: '',
         result: null as BookingResult | null,
     };
 }
@@ -82,6 +84,7 @@ function payload(): BookingPayload {
         notes: state.contact.notes,
         privacy: state.contact.privacy,
         website: state.website,
+        ...(config.data?.turnstile.enabled ? { turnstile_token: state.turnstileToken } : {}),
     };
 }
 

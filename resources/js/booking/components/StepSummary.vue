@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useBooking } from '../useBooking';
 import { formatDuration, formatLongDate, formatPrice } from '../format';
 import type { FieldErrors } from '../types';
@@ -6,6 +7,59 @@ import type { FieldErrors } from '../types';
 defineProps<{ errors: FieldErrors }>();
 
 const { state, config, selectedServices, totalMinutes } = useBooking();
+
+/*
+ * Optional Cloudflare Turnstile (off by default). The script is loaded only
+ * when enabled in config/shop.php, so by default no third party is contacted.
+ */
+interface TurnstileApi {
+    render: (el: HTMLElement, options: Record<string, unknown>) => string;
+    remove: (id: string) => void;
+}
+const turnstileEl = ref<HTMLElement | null>(null);
+let widgetId: string | null = null;
+
+function loadTurnstile(): Promise<TurnstileApi> {
+    const w = window as unknown as { turnstile?: TurnstileApi };
+    if (w.turnstile) {
+        return Promise.resolve(w.turnstile);
+    }
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.onload = () => (w.turnstile ? resolve(w.turnstile) : reject(new Error('Turnstile missing')));
+        script.onerror = reject;
+        document.head.appendChild(script);
+    });
+}
+
+onMounted(async () => {
+    const turnstile = config.data?.turnstile;
+    if (!turnstile?.enabled || !turnstile.siteKey || !turnstileEl.value) {
+        return;
+    }
+    state.turnstileToken = '';
+    try {
+        const api = await loadTurnstile();
+        widgetId = api.render(turnstileEl.value, {
+            sitekey: turnstile.siteKey,
+            language: 'de',
+            callback: (token: string) => (state.turnstileToken = token),
+            'expired-callback': () => (state.turnstileToken = ''),
+            'error-callback': () => (state.turnstileToken = ''),
+        });
+    } catch {
+        // The server rejects the booking with a German message if the token is missing.
+    }
+});
+
+onBeforeUnmount(() => {
+    const w = window as unknown as { turnstile?: TurnstileApi };
+    if (widgetId && w.turnstile) {
+        w.turnstile.remove(widgetId);
+    }
+});
 </script>
 
 <template>
@@ -63,6 +117,9 @@ const { state, config, selectedServices, totalMinutes } = useBooking();
             <label for="booking-website">Website (bitte leer lassen)</label>
             <input id="booking-website" v-model="state.website" type="text" name="website" tabindex="-1" autocomplete="off">
         </div>
+
+        <div v-if="config.data?.turnstile.enabled" ref="turnstileEl" class="booking-turnstile"></div>
+        <p v-if="errors.turnstile_token" class="booking-error" role="alert">{{ errors.turnstile_token }}</p>
 
         <p v-if="errors.submit" class="booking-alert" role="alert">{{ errors.submit }}</p>
     </div>
