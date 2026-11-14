@@ -1,0 +1,34 @@
+{
+    "baseUrl": "https://kfzmeisterkhaled.de",
+    "ogImage": "/media/Logo.png",
+    "pages": {
+        "home": {
+            "path": "/",
+            "title": "Kfz Meisterbetrieb Khaled - Auto Reparaturen, Inspektionen & Service",
+            "description": "Kfz Meisterbetrieb Khaled bietet Ihnen professionellen Service rund ums Auto in Waldkappel. Reparaturen, Inspektionen, Klimaservice und vieles mehr.",
+            "ogTitle": "Kfz Meisterbetrieb Khaled",
+            "ogDescription": "Ihr Kfz-Meisterbetrieb in Waldkappel - Reparaturen, Inspektionen, Klimaservice und mehr."
+        },
+        "impressum": {
+            "path": "/impressum",
+            "title": "Impressum - Kfz Meisterbetrieb Khaled",
+            "description": "Impressum des Kfz Meisterbetriebs Khaled in Waldkappel: Inhaber, Anschrift und Kontaktdaten."
+        },
+        "datenschutz": {
+            "path": "/datenschutz",
+            "title": "Datenschutz - Kfz Meisterbetrieb Khaled",
+            "description": "Datenschutzerklärung des Kfz Meisterbetriebs Khaled in Waldkappel."
+        },
+        "agb": {
+            "path": "/agb",
+            "title": "AGB - Kfz Meisterbetrieb Khaled",
+            "description": "Allgemeine Geschäftsbedingungen des Kfz Meisterbetriebs Khaled in Waldkappel."
+        },
+        "notFound": {
+            "path": null,
+            "title": "Seite nicht gefunden - Kfz Meisterbetrieb Khaled",
+            "description": "Die angeforderte Seite wurde nicht gefunden.",
+            "robots": "noindex"
+        }
+    }
+}

@@ -1,0 +1,98 @@
+<?php
+
+namespace Tests\Feature;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class RoutesTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Tests must not depend on a built Vite manifest.
+        $this->withoutVite();
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function pages(): array
+    {
+        return [
+            'home' => ['/', 'Kfz Meisterbetrieb Khaled - Auto Reparaturen, Inspektionen &amp; Service', 'https://kfzmeisterkhaled.de/'],
+            'impressum' => ['/impressum', 'Impressum - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/impressum'],
+            'datenschutz' => ['/datenschutz', 'Datenschutz - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/datenschutz'],
+            'agb' => ['/agb', 'AGB - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/agb'],
+        ];
+    }
+
+    #[DataProvider('pages')]
+    public function test_page_renders_shell_with_its_own_seo_meta(string $uri, string $title, string $canonical): void
+    {
+        $response = $this->get($uri);
+
+        $response->assertOk();
+        $response->assertSee("<title>{$title}</title>", false);
+        $response->assertSee('<link rel="canonical" href="'.$canonical.'">', false);
+        $response->assertSee('<meta property="og:url" content="'.$canonical.'">', false);
+        $response->assertSee('<meta property="og:image" content="https://kfzmeisterkhaled.de/media/Logo.png">', false);
+        $response->assertSee('<meta name="description"', false);
+        $response->assertSee('<div id="app"', false);
+        $response->assertDontSee('name="robots"', false);
+    }
+
+    public function test_html_document_starts_with_doctype(): void
+    {
+        $this->assertStringStartsWith('<!DOCTYPE html>', $this->get('/')->getContent());
+    }
+
+    public function test_loader_is_rendered_on_home_only(): void
+    {
+        $this->get('/')->assertSee('id="loader-wrapper"', false);
+        $this->get('/impressum')->assertDontSee('id="loader-wrapper"', false);
+    }
+
+    public function test_loader_has_no_artificial_delay(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        $this->assertStringContainsString("window.addEventListener('load', hideLoader);", $html);
+        $this->assertStringNotContainsString('1500', $html);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function legacyRedirects(): array
+    {
+        return [
+            'index.html' => ['/index.html', '/'],
+            'impressum.html' => ['/impressum.html', '/impressum'],
+            'datenschutz.html' => ['/datenschutz.html', '/datenschutz'],
+            'AGB.html' => ['/AGB.html', '/agb'],
+            'agb.html' => ['/agb.html', '/agb'],
+            'nav.html' => ['/nav.html', '/'],
+            'footer.html' => ['/footer.html', '/'],
+            'head.html' => ['/head.html', '/'],
+        ];
+    }
+
+    #[DataProvider('legacyRedirects')]
+    public function test_legacy_url_redirects_permanently(string $from, string $to): void
+    {
+        $this->get($from)->assertStatus(301)->assertRedirect($to);
+    }
+
+    public function test_unknown_url_returns_404_with_noindex_shell(): void
+    {
+        $response = $this->get('/does-not-exist');
+
+        $response->assertNotFound();
+        $response->assertSee('<title>Seite nicht gefunden - Kfz Meisterbetrieb Khaled</title>', false);
+        $response->assertSee('<meta name="robots" content="noindex">', false);
+        $response->assertDontSee('rel="canonical"', false);
+        $response->assertSee('data-page="notFound"', false);
+    }
+}
