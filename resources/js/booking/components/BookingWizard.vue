@@ -2,9 +2,11 @@
 import { computed, nextTick, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { LAST_STEP, STEPS, useBooking } from '../useBooking';
-import { validateServices } from '../validation';
+import { validateDateTime, validateServices, validateVehicle } from '../validation';
 import type { FieldErrors } from '../types';
 import StepServices from './StepServices.vue';
+import StepVehicle from './StepVehicle.vue';
+import StepDateTime from './StepDateTime.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -16,11 +18,15 @@ const heading = ref<HTMLElement | null>(null);
 /** Step components by 1-based step number. Each takes only an `errors` prop. */
 const stepComponents: Record<number, Component> = {
     1: StepServices,
+    2: StepVehicle,
+    3: StepDateTime,
 };
 
 /** Client validation per step (mirrors the server). */
 const validators: Record<number, () => FieldErrors> = {
     1: () => validateServices(state.serviceIds),
+    2: () => validateVehicle(state.vehicle),
+    3: () => validateDateTime(state.date, state.time),
 };
 
 /** Current step from ?schritt=N, so browser back/forward walks the steps. */
