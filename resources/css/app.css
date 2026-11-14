@@ -2,3 +2,7 @@
 @import './style.css';
 @import './loader.css';
 @import './compat.css';
+@import './tokens.css';
+
+/* Futuristic restyle – pilot: home page only (scoped inside the file). */
+@import './restyle/home.css';

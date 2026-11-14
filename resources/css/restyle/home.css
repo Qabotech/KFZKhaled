@@ -1,0 +1,325 @@
+/*
+ * Futuristic restyle – PILOT: home page only (resources/js/pages/HomePage.vue,
+ * plus the shared nav/footer/loader *while the home page is shown*).
+ *
+ * Scoping: every selector starts with :root:has(#home.hero). #home.hero exists
+ * only on the home page, so other pages are untouched and the scope follows
+ * client-side navigation without any markup or JS change.
+ *
+ * Rules:
+ * - Colours come only from tokens (resources/css/tokens.css); no hex here.
+ * - Layout, grid and hierarchy from style.css are kept; only paint, borders,
+ *   glows, type scale and motion change.
+ * - Transitions: 150–250 ms ease-out, on hover/focus properties only.
+ * - prefers-reduced-motion: all transitions and animations off.
+ */
+
+/* ------------------------------------------------------------------ *
+ * 1. Bridge: re-point legacy variables used by style.css to tokens
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) {
+    --primary-color: var(--color-accent);
+    --primary-dark: var(--gold-600);
+    --primary-light: var(--color-accent-strong);
+    --accent-color: var(--color-accent);
+
+    --bg-primary: var(--color-bg);
+    --bg-secondary: var(--color-surface);
+    --bg-tertiary: var(--color-surface-raised); /* also the nav's inline style */
+
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-muted);
+    --text-muted: var(--color-text-subtle);
+
+    /* Tighter, geometric type scale (ratio 1.2) */
+    --font-size-xl: var(--fs-1);
+    --font-size-2xl: var(--fs-2);
+    --font-size-3xl: var(--fs-3);
+    --font-size-4xl: var(--fs-4);
+    --font-size-5xl: var(--fs-6);
+
+    /* Depth via glow instead of heavy drop shadow */
+    --shadow-lg: var(--glow-accent);
+
+    /* Micro-interactions: hover/focus paint only, 200 ms ease-out */
+    --transition:
+        color var(--duration-base) var(--ease-out),
+        background-color var(--duration-base) var(--ease-out),
+        border-color var(--duration-base) var(--ease-out),
+        box-shadow var(--duration-base) var(--ease-out);
+    --transition-fast:
+        color var(--duration-fast) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* ------------------------------------------------------------------ *
+ * 2. Page canvas – deep background with a faint grid texture (3%)
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) body {
+    background-color: var(--color-bg);
+    background-image:
+        linear-gradient(var(--texture-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--texture-grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+:root:has(#home.hero) :is(h1, h2, h3, h4) {
+    letter-spacing: var(--tracking-tight);
+}
+
+/* Keyboard focus: complementary steel ring, distinct from gold hover */
+:root:has(#home.hero) :is(a, button, iframe):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ *
+ * 3. Loader (home page only)
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) #loader-wrapper {
+    background: var(--color-bg);
+}
+
+:root:has(#home.hero) #loader-wrapper .car g {
+    stroke: var(--color-accent);
+}
+
+:root:has(#home.hero) #loader-wrapper .car ellipse {
+    fill: var(--color-bg);
+}
+
+/* ------------------------------------------------------------------ *
+ * 4. Navigation
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) #nav-container {
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Logo (nav + footer): its black wordmark disappears on dark surfaces, so
+   show it on a light plate. Rendered logo width stays 200 px (style.css). */
+:root:has(#home.hero) .nav-brand .nav-logo {
+    width: calc(200px + 2 * var(--spacing-sm));
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-logo-plate);
+    border-radius: var(--border-radius);
+    box-shadow: 0 0 0 1px var(--color-border-accent), var(--glow-accent-soft);
+}
+
+:root:has(#home.hero) .nav-link {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+:root:has(#home.hero) .nav-link:is(:hover, :focus-visible) {
+    color: var(--color-accent-strong);
+}
+
+:root:has(#home.hero) .nav-toggle span {
+    background: var(--color-accent);
+}
+
+@media (max-width: 768px) {
+    :root:has(#home.hero) .nav-menu {
+        background: var(--scrim-bg);
+        border-top: 1px solid var(--color-border);
+    }
+}
+
+/* ------------------------------------------------------------------ *
+ * 5. Buttons
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) .btn {
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    font-size: var(--font-size-xs);
+}
+
+:root:has(#home.hero) .btn-large {
+    font-size: var(--font-size-sm);
+}
+
+:root:has(#home.hero) .btn-primary {
+    background: linear-gradient(180deg, var(--gold-400), var(--gold-500));
+    color: var(--color-text-on-accent);
+    border: 1px solid var(--color-accent-strong);
+}
+
+/* Legacy hover turned the label white on dark gold (3.63:1, AA fail) and
+   lifted the button; now: same dark label, glow instead of movement. */
+:root:has(#home.hero) .btn-primary:is(:hover, :focus-visible) {
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-400));
+    color: var(--color-text-on-accent);
+    box-shadow: var(--glow-accent);
+    transform: none;
+}
+
+:root:has(#home.hero) .btn-outline {
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent-strong);
+}
+
+:root:has(#home.hero) .btn-outline:is(:hover, :focus-visible) {
+    background: var(--accent-tint-12);
+    color: var(--color-accent-strong);
+    box-shadow: var(--glow-accent-soft);
+}
+
+/* ------------------------------------------------------------------ *
+ * 6. Hero
+ * ------------------------------------------------------------------ */
+/* No parallax: neutralise the JS translate and the fixed background
+   (useParallax.ts keeps running but has no visible effect). */
+:root:has(#home.hero) .hero-bg {
+    transform: none !important;
+    background-attachment: scroll;
+}
+
+/* Fade the photo into the deep background (photo itself unchanged). */
+:root:has(#home.hero) .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(90% 70% at 50% 40%, transparent 30%, var(--color-bg) 100%),
+        linear-gradient(180deg, transparent 55%, var(--color-bg) 100%);
+}
+
+:root:has(#home.hero) .hero-title {
+    line-height: var(--leading-tight);
+}
+
+:root:has(#home.hero) .hero-description {
+    color: var(--color-text-muted);
+    max-width: 52rem;
+    margin-inline: auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * 7. Section titles – thin luminous rule above each title
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) .section-title {
+    line-height: var(--leading-tight);
+}
+
+:root:has(#home.hero) .section-title::before {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 1px;
+    margin-bottom: var(--spacing-sm);
+    background: var(--color-accent);
+    box-shadow: var(--glow-accent-soft);
+}
+
+:root:has(#home.hero) .section-header .section-title::before {
+    margin-inline: auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * 8. Sections – subtle radial gradient surfaces + hairline separators
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) :is(.services, .cta, .contact) {
+    background-color: var(--color-surface);
+    background-image: var(--surface-gradient);
+    border-top: 1px solid var(--color-border);
+}
+
+:root:has(#home.hero) :is(.about-image, .why-choose-image) img {
+    box-shadow: 0 0 0 1px var(--color-border), var(--glow-accent-soft);
+}
+
+:root:has(#home.hero) .why-choose-list li {
+    border-left: 1px solid var(--color-border-accent);
+}
+
+/* ------------------------------------------------------------------ *
+ * 9. Service cards
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) .service-card {
+    background: var(--card-gradient);
+    border: 1px solid var(--color-border);
+}
+
+:root:has(#home.hero) .service-card:hover {
+    transform: none;
+    border-color: var(--color-border-accent);
+    box-shadow: var(--glow-accent);
+}
+
+:root:has(#home.hero) .service-description {
+    color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------------ *
+ * 10. CTA + contact
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) .cta {
+    background-image: radial-gradient(60% 120% at 50% 100%, var(--accent-tint-12), transparent 70%);
+    border-bottom: 1px solid var(--color-border);
+}
+
+:root:has(#home.hero) .contact-item h3 {
+    font-size: var(--font-size-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+:root:has(#home.hero) .contact-map {
+    border: 1px solid var(--color-border);
+}
+
+/* ------------------------------------------------------------------ *
+ * 11. Footer
+ * ------------------------------------------------------------------ */
+:root:has(#home.hero) .footer {
+    background-color: var(--color-surface-raised);
+    background-image: var(--surface-gradient);
+    border-top: 1px solid var(--color-border);
+}
+
+:root:has(#home.hero) .footer-column h4 {
+    font-size: var(--font-size-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+:root:has(#home.hero) .footer-column a:is(:hover, :focus-visible) {
+    color: var(--color-accent-strong);
+}
+
+:root:has(#home.hero) .social-link {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-ui);
+}
+
+/* Legacy selector ".social-link .social-link:hover" never matched. */
+:root:has(#home.hero) .social-link:is(:hover, :focus-visible) {
+    border-color: var(--color-accent);
+    box-shadow: var(--glow-accent-soft);
+}
+
+:root:has(#home.hero) .footer-bottom {
+    border-top-color: var(--color-border);
+    color: var(--color-text-subtle);
+}
+
+/* ------------------------------------------------------------------ *
+ * 12. Reduced motion – no transitions, no animations, no smooth scroll
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    :root:has(#home.hero) {
+        scroll-behavior: auto;
+    }
+
+    :root:has(#home.hero) *,
+    :root:has(#home.hero) *::before,
+    :root:has(#home.hero) *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
