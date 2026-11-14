@@ -1,0 +1,39 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class ShopConfigTest extends TestCase
+{
+    public function test_opening_hours_cover_every_iso_weekday_with_valid_intervals(): void
+    {
+        $hours = config('shop.opening_hours');
+
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7], array_keys($hours));
+
+        foreach ($hours as $intervals) {
+            $previousClose = '00:00';
+
+            foreach ($intervals as [$open, $close]) {
+                $this->assertMatchesRegularExpression('/^\d{2}:\d{2}$/', $open);
+                $this->assertMatchesRegularExpression('/^\d{2}:\d{2}$/', $close);
+                $this->assertTrue($open < $close, "{$open} must be before {$close}");
+                $this->assertTrue($previousClose <= $open, 'Intervals must be sorted and must not overlap');
+                $previousClose = $close;
+            }
+        }
+    }
+
+    public function test_booking_settings_are_sane(): void
+    {
+        $booking = config('shop.booking');
+
+        $this->assertSame('Europe/Berlin', config('shop.timezone'));
+        $this->assertGreaterThan(0, $booking['slot_step_minutes']);
+        $this->assertSame(0, 60 % $booking['slot_step_minutes'], 'Step must divide an hour');
+        $this->assertGreaterThanOrEqual(1, $booking['capacity']);
+        $this->assertGreaterThan(0, $booking['horizon_days']);
+        $this->assertSame(12, $booking['retention_months']);
+    }
+}

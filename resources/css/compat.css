@@ -1,0 +1,28 @@
+/*
+ * Compatibility rules for the Laravel + Vue version.
+ * style.css stays byte-identical to the legacy stylesheet; deliberate
+ * additions live here.
+ */
+
+/*
+ * The legacy index.html rendered in quirks mode (markup before <!DOCTYPE>).
+ * In quirks mode an image or iframe that is alone on its line leaves no
+ * gap below it; in standards mode it sits on the text baseline and adds
+ * ~4-7 px per row. Aligning replaced elements to the top restores the
+ * legacy layout. (No image on this site shares a line with text.)
+ */
+img,
+iframe {
+    vertical-align: top;
+}
+
+/*
+ * The mobile menu never opened in the legacy site (script race), so this was
+ * never visible: the open .nav-menu sat below .hero-content (z-index: 2) and
+ * the hero intercepted taps on menu links. Keep the menu above page content.
+ */
+@media (max-width: 768px) {
+    .nav-menu {
+        z-index: 1000;
+    }
+}

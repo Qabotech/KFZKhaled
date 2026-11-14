@@ -1,0 +1,29 @@
+<?php
+
+use App\Http\Controllers\Appointments\BookingApiController;
+use App\Http\Controllers\Appointments\CancelAppointmentController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Appointment booking API (prefix /api, stateless)
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('appointments')->name('appointments.')->group(function () {
+    Route::get('bootstrap', [BookingApiController::class, 'bootstrap'])->name('bootstrap');
+
+    Route::middleware('throttle:appointments-read')->group(function () {
+        Route::get('days', [BookingApiController::class, 'days'])->name('days');
+        Route::get('slots', [BookingApiController::class, 'slots'])->name('slots');
+    });
+
+    Route::get('by-token/{token}', [CancelAppointmentController::class, 'lookup'])
+        ->whereUuid('token')
+        ->middleware('throttle:appointments-cancel')
+        ->name('lookup');
+
+    Route::post('', [BookingApiController::class, 'store'])
+        ->middleware('throttle:appointments-store')
+        ->name('store');
+});

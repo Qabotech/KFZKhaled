@@ -1,0 +1,293 @@
+/*
+ * Cookie consent: banner, settings view, embed placeholder and footer link.
+ * Components: CookieConsent.vue, ConsentGate.vue, SiteFooter.vue (link).
+ * Colours from tokens.css only; 150 ms ease-out; no motion under
+ * prefers-reduced-motion. Contrast (on --color-surface): body text 8.5:1,
+ * button text ≥9:1, borders and switch outline ≥3:1, focus ring 7.1:1.
+ */
+
+/* ---------------------------------------------------------------- banner */
+.cc-banner {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 1100; /* above the mobile menu (1000) */
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-sm);
+    pointer-events: none;
+}
+
+.cc-panel {
+    pointer-events: auto;
+    width: min(960px, 100%);
+    max-height: calc(100vh - 2 * var(--spacing-sm));
+    overflow-y: auto;
+    padding: var(--spacing-lg);
+    background-color: var(--color-surface);
+    background-image: var(--surface-gradient);
+    border: 1px solid var(--color-border-ui);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--glow-accent-soft);
+    color: var(--color-text);
+    font-family: var(--font-body);
+}
+
+.cc-title {
+    margin-bottom: var(--spacing-xs);
+    font-family: var(--font-display);
+    font-size: var(--fs-2);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+}
+
+/* The heading receives focus programmatically when the banner opens (so screen
+   readers announce it); it is not interactive, so it shows no focus ring. */
+.cc-title:focus {
+    outline: none;
+}
+
+.cc-text {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+}
+
+.cc-text strong {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.cc-text a {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* ------------------------------------------------- buttons (equal weight) */
+.cc-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+.cc-actions--settings {
+    grid-template-columns: repeat(2, minmax(0, 14rem));
+}
+
+.cc-btn {
+    min-height: 2.75rem;
+    padding: 0.625rem var(--spacing-sm);
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-accent-strong);
+    background-color: var(--accent-tint-8);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+
+.cc-btn:hover {
+    background-color: var(--accent-tint-12);
+    border-color: var(--color-accent-hover);
+    box-shadow: var(--glow-accent-soft);
+}
+
+.cc-btn--quiet {
+    color: var(--color-text-muted);
+    background-color: transparent;
+    border-color: var(--color-border-ui);
+}
+
+.cc-btn--quiet:hover {
+    color: var(--color-text);
+    background-color: transparent;
+    border-color: var(--color-text-muted);
+    box-shadow: none;
+}
+
+:is(.cc-btn, .cc-text-button, .cc-switch, .cc-footer-link, .cc-text a):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------- settings */
+.cc-categories {
+    list-style: none;
+    margin-top: var(--spacing-md);
+}
+
+.cc-category {
+    padding: var(--spacing-sm) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.cc-category-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.cc-category-name {
+    flex: 1;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.cc-always {
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-accent-strong);
+}
+
+.cc-category-text {
+    margin-top: 0.25rem;
+    max-width: 48rem;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+}
+
+/* Toggle switch (native checkbox with role="switch") */
+.cc-switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 1.5rem;
+    margin: 0;
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-ui);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out);
+}
+
+.cc-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.5rem - 6px);
+    height: calc(1.5rem - 6px);
+    background-color: var(--color-text-muted);
+    border-radius: 50%;
+    transition:
+        transform var(--duration-fast) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out);
+}
+
+.cc-switch:checked {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.cc-switch:checked::after {
+    transform: translateX(1.25rem);
+    background-color: var(--color-text-on-accent);
+}
+
+.cc-switch:disabled {
+    cursor: not-allowed;
+}
+
+/* ------------------------------------------------- embed placeholder */
+.cc-gate {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    height: 100%;
+    min-height: 18rem;
+    padding: var(--spacing-lg);
+    background-color: var(--color-surface-raised);
+    background-image: var(--surface-gradient);
+    color: var(--color-text-muted);
+}
+
+.cc-gate-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-1);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.cc-gate-text {
+    max-width: 36rem;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+}
+
+.cc-gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.cc-text-button,
+.cc-footer-link {
+    padding: 0;
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+.cc-text-button:hover,
+.cc-footer-link:hover {
+    color: var(--color-accent-strong);
+}
+
+/* ------------------------------------------------------------- mobile */
+@media (max-width: 600px) {
+    .cc-banner {
+        padding: var(--spacing-xs);
+    }
+
+    .cc-panel {
+        padding: var(--spacing-md);
+    }
+
+    .cc-actions,
+    .cc-actions--settings {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------------------------------------------------- enter/leave (Vue) */
+.cc-enter-active,
+.cc-leave-active {
+    transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.cc-enter-from,
+.cc-leave-to {
+    opacity: 0;
+}
+
+/* ------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    :is(.cc-banner, .cc-gate, .cc-footer-link),
+    :is(.cc-banner, .cc-gate) *,
+    :is(.cc-banner, .cc-gate) *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

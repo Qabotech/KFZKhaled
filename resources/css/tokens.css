@@ -1,0 +1,109 @@
+/*
+ * Design tokens – futuristic restyle.
+ *
+ * Source of truth: public/media/Logo.png (opaque pixels only).
+ *   Gold  #BE9D62  mean of 36.5k gold pixels (shield rim, "K", "KHALED")
+ *   Ink   #050504  logo black (shield, wordmark)
+ * The logo yields only these 2 usable colours; everything else is derived
+ * (see RESTYLE_NOTES.md for the justification of each addition).
+ *
+ * Defining tokens has no visual effect on its own; pages opt in through
+ * their restyle stylesheet (pilot: resources/css/restyle/home.css).
+ */
+
+:root {
+    /* ---- Brand (extracted from the logo) ---- */
+    --brand-gold: #BE9D62;
+    --brand-ink: #050504;
+
+    /* ---- Gold scale (tints/shades of --brand-gold) ---- */
+    --gold-300: #E2CB9B;
+    --gold-400: #D0B47F;
+    --gold-500: var(--brand-gold);
+    --gold-600: #A3834A;
+    --gold-700: #7E653A;
+
+    /* ---- Neutral scale (logo ink, cool-tinted: hue ~215°, ~10% sat) ---- */
+    --neutral-950: #0A0B0D;
+    --neutral-900: #111317;
+    --neutral-850: #171A1F;
+    --neutral-800: #1E2228;
+    --neutral-700: #2A2F36;
+    --neutral-600: #3A4048;
+    --neutral-500: #636B76;
+    --neutral-400: #858C96;
+    --neutral-300: #A9B0B9;
+    --neutral-200: #CDD2D8;
+    --neutral-100: #ECEEF1;
+
+    /* ---- Complementary accent (opposite of gold's hue) – focus only ---- */
+    --steel-400: #7FA3D1;
+
+    /* ---- Roles ---- */
+    --color-primary: var(--gold-500);
+    --color-secondary: var(--neutral-950);
+    --color-accent: var(--gold-500);
+    --color-accent-hover: var(--gold-400);
+    --color-accent-strong: var(--gold-300);
+    --color-accent-complement: var(--steel-400);
+
+    /* ---- Semantic: surfaces ---- */
+    --color-bg: var(--neutral-950);
+    --color-surface: var(--neutral-900);
+    --color-surface-raised: var(--neutral-850);
+
+    /* ---- Semantic: text (contrast measured on --color-surface-raised) ---- */
+    --color-text: var(--neutral-100);          /* 15.0:1 */
+    --color-text-muted: var(--neutral-300);    /*  7.97:1 */
+    --color-text-subtle: var(--neutral-400);   /*  5.14:1 */
+    --color-text-on-accent: var(--neutral-950);/*  7.68:1 on gold-500 */
+
+    /* ---- Semantic: borders ---- */
+    --color-border: var(--neutral-700);        /* decorative hairlines only */
+    --color-border-ui: var(--neutral-500);     /* UI components, ≥3:1 (3.24:1) */
+    --color-border-accent: color-mix(in srgb, var(--gold-500) 55%, transparent);
+
+    /* ---- Semantic: logo backing ----
+       The logo's wordmark is black on transparent (designed for a light
+       background); on dark surfaces it needs a light plate to stay legible. */
+    --color-logo-plate: var(--neutral-100);
+
+    /* ---- Semantic: focus ---- */
+    --color-focus: var(--steel-400);           /* 6.70:1 */
+
+    /* ---- Effects (all derived from tokens above) ---- */
+    --accent-tint-4: color-mix(in srgb, var(--gold-500) 4%, transparent);
+    --accent-tint-8: color-mix(in srgb, var(--gold-500) 8%, transparent);
+    --accent-tint-12: color-mix(in srgb, var(--gold-500) 12%, transparent);
+    --glow-accent:
+        0 0 0 1px color-mix(in srgb, var(--gold-500) 40%, transparent),
+        0 8px 32px -8px color-mix(in srgb, var(--gold-500) 35%, transparent);
+    --glow-accent-soft: 0 0 24px -4px color-mix(in srgb, var(--gold-500) 45%, transparent);
+    --scrim-bg: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    --texture-grid-line: color-mix(in srgb, var(--neutral-100) 3%, transparent); /* ≤5% */
+
+    --surface-gradient: radial-gradient(120% 70% at 50% 0%, var(--accent-tint-8), transparent 60%);
+    --card-gradient: linear-gradient(180deg, var(--neutral-850), var(--neutral-900));
+
+    /* ---- Type: families (self-hosted, see components/typography.css) ---- */
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Instrument Sans', system-ui, sans-serif;
+
+    /* ---- Type: modular scale, ratio 1.2 ---- */
+    --fs-0: 1rem;
+    --fs-1: 1.2rem;
+    --fs-2: 1.44rem;
+    --fs-3: 1.728rem;
+    --fs-4: 2.074rem;
+    --fs-5: 2.488rem;
+    --fs-6: 2.986rem;
+    --tracking-tight: -0.02em;
+    --tracking-wide: 0.08em;
+    --leading-tight: 1.15;
+
+    /* ---- Motion ---- */
+    --duration-fast: 150ms;
+    --duration-base: 200ms;
+    --duration-slow: 250ms;
+    --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

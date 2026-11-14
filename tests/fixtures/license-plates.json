@@ -1,0 +1,29 @@
+{
+    "_comment": "Shared samples for the PHP rule (tests/Unit/GermanLicensePlateTest.php) and the client regex (resources/js/booking/validation.ts).",
+    "valid": {
+        "ESW-AB 123": "ESW-AB 123",
+        "esw ab 123": "ESW-AB 123",
+        "ESW-AB123": "ESW-AB 123",
+        "  b - a 1 ": "B-A 1",
+        "M-XY 9999": "M-XY 9999",
+        "KS-K 1E": "KS-K 1E",
+        "HB-OL 42H": "HB-OL 42H",
+        "MÜ-Z 77": "MÜ-Z 77",
+        "BAB123": "BAB123",
+        "LÖ-AB 1234": "LÖ-AB 1234"
+    },
+    "invalid": [
+        "",
+        "ESW",
+        "ESW-AB",
+        "ESW-AB 0123",
+        "ESW-AB 12345",
+        "ESWX-AB 1",
+        "ESW-ABC 1",
+        "ESW-AB 1X",
+        "ESW-AB 1234E5",
+        "ESW-AB 1234",
+        "123-AB 1",
+        "ES W-A 1"
+    ]
+}

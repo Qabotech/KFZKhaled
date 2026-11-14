@@ -1,0 +1,61 @@
+<?php
+
+use App\Http\Controllers\Appointments\CancelAppointmentController;
+use App\Http\Controllers\SpaController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Pages (Vue SPA shell with server-rendered SEO meta)
+|--------------------------------------------------------------------------
+| The page key matches resources/js/data/seo.json and the Vue router.
+*/
+
+Route::get('/', [SpaController::class, 'show'])->defaults('page', 'home')->name('home');
+Route::get('/impressum', [SpaController::class, 'show'])->defaults('page', 'impressum')->name('impressum');
+Route::get('/datenschutz', [SpaController::class, 'show'])->defaults('page', 'datenschutz')->name('datenschutz');
+Route::get('/agb', [SpaController::class, 'show'])->defaults('page', 'agb')->name('agb');
+
+/*
+|--------------------------------------------------------------------------
+| Appointment booking ("Termin vereinbaren")
+|--------------------------------------------------------------------------
+| The wizard and the cancel page are Vue pages; data comes from routes/api.php.
+| The cancel POST is authorised by the unguessable token (this group has no
+| session/CSRF by design, see bootstrap/app.php).
+*/
+
+Route::name('appointments.')->group(function () {
+    Route::get('/termin', [SpaController::class, 'show'])->defaults('page', 'termin')->name('wizard');
+
+    Route::get('/termin/{token}/stornieren', [CancelAppointmentController::class, 'show'])
+        ->whereUuid('token')
+        ->name('cancel.show');
+
+    Route::post('/termin/{token}/stornieren', CancelAppointmentController::class)
+        ->whereUuid('token')
+        ->middleware('throttle:appointments-cancel')
+        ->name('cancel');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Legacy URLs → permanent redirects
+|--------------------------------------------------------------------------
+| The old static site served .html files. Keep inbound links and search
+| rankings working.
+*/
+
+Route::permanentRedirect('/index.html', '/');
+Route::permanentRedirect('/impressum.html', '/impressum');
+Route::permanentRedirect('/datenschutz.html', '/datenschutz');
+Route::permanentRedirect('/AGB.html', '/agb');
+Route::permanentRedirect('/agb.html', '/agb');
+
+// Former client-side partials that were publicly reachable.
+Route::permanentRedirect('/nav.html', '/');
+Route::permanentRedirect('/footer.html', '/');
+Route::permanentRedirect('/head.html', '/');
+
+// Anything else: real 404 status with the SPA "not found" page.
+Route::fallback([SpaController::class, 'notFound']);

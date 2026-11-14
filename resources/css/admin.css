@@ -1,0 +1,285 @@
+/*
+ * Admin area (/admin, Blade). Uses the site tokens; deliberately plain.
+ * Separate Vite entry so the public bundle stays unaffected.
+ */
+@import './tokens.css';
+
+* {
+    box-sizing: border-box;
+}
+
+body.admin {
+    /* Error text on dark surfaces (same value as --booking-error). */
+    --admin-error: #F2A39B;
+
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+.admin a {
+    color: var(--color-accent);
+}
+
+.admin :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.admin-brand {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.admin-nav a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+.admin-nav a.is-active {
+    color: var(--color-accent);
+    font-weight: 600;
+}
+
+.admin-logout {
+    margin: 0;
+}
+
+.admin-logout button {
+    color: var(--color-text-muted);
+    background: none;
+    border: 1px solid var(--color-border-ui);
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    cursor: pointer;
+}
+
+.admin-main {
+    max-width: 75rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.admin-main h1 {
+    margin: 0 0 1rem;
+    font-size: 1.6rem;
+}
+
+.admin-main h2 {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.2rem;
+}
+
+.admin-card {
+    padding: 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+}
+
+.admin-login {
+    max-width: 24rem;
+    margin: 3rem auto;
+}
+
+.admin-form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.admin-form label {
+    font-weight: 600;
+}
+
+.admin input:not([type='checkbox']),
+.admin select,
+.admin textarea {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-ui);
+    border-radius: 0.375rem;
+}
+
+.admin .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.admin-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 400 !important;
+}
+
+.admin-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1.25rem;
+}
+
+.admin-filters label {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.admin-button {
+    display: inline-block;
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-ui);
+    border-radius: 0.375rem;
+    cursor: pointer;
+}
+
+.admin-button--primary {
+    color: var(--color-text-on-accent);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.admin-button--danger {
+    color: var(--admin-error);
+    border-color: var(--admin-error);
+    background: transparent;
+}
+
+.admin-button--small {
+    min-height: 2rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.875rem;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 0.6rem 0.5rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.admin-table th {
+    font-size: 0.8125rem;
+    color: var(--color-text-subtle);
+    white-space: nowrap;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.admin-actions form {
+    margin: 0;
+}
+
+.admin-badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.8125rem;
+    border: 1px solid var(--color-border-ui);
+    border-radius: 999px;
+}
+
+.admin-badge--confirmed { color: var(--color-accent); border-color: var(--color-accent); }
+.admin-badge--pending { color: var(--steel-400); border-color: var(--steel-400); }
+.admin-badge--cancelled,
+.admin-badge--completed { color: var(--color-text-subtle); }
+
+.admin-muted {
+    color: var(--color-text-subtle);
+    font-size: 0.875rem;
+}
+
+.admin-flash {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--color-accent);
+    background: var(--accent-tint-8);
+    border-radius: 0.375rem;
+}
+
+.admin-errors {
+    padding: 0.75rem 1rem;
+    color: var(--admin-error);
+    border-left: 4px solid var(--admin-error);
+    background: color-mix(in srgb, var(--admin-error) 8%, transparent);
+    border-radius: 0.375rem;
+}
+
+.admin-errors ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.admin-grid-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.admin-grid-form label {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.admin-pagination nav svg {
+    width: 1rem;
+}
