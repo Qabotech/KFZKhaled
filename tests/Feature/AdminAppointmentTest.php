@@ -56,6 +56,26 @@ class AdminAppointmentTest extends TestCase
         $this->get('/admin/termine?q='.$a->reference)->assertSee('Erika Muster')->assertDontSee('Max Mann');
     }
 
+    public function test_reset_button_only_shown_when_a_filter_is_active(): void
+    {
+        $this->get('/admin/termine')->assertOk()->assertDontSee('Filter zurücksetzen');
+        // Submitting the defaults (today, open, empty search) is not an active filter.
+        $this->get('/admin/termine?from=2027-03-17&to=&status=open&q=')->assertDontSee('Filter zurücksetzen');
+
+        foreach (['from=2027-03-20', 'to=2027-03-30', 'status=all', 'q=ESW'] as $query) {
+            $this->get('/admin/termine?'.$query)
+                ->assertSee('Filter zurücksetzen')
+                ->assertSee('href="'.route('admin.appointments.index').'"', false);
+        }
+    }
+
+    public function test_date_filters_keep_iso_values_for_the_backend(): void
+    {
+        $this->get('/admin/termine?from=2027-03-20&to=2027-03-30')
+            ->assertSee('type="date" name="from" value="2027-03-20" data-de-date', false)
+            ->assertSee('type="date" name="to" value="2027-03-30" data-de-date', false);
+    }
+
     public function test_status_transitions(): void
     {
         $appointment = Appointment::factory()->at('2027-03-18 10:00')->status(AppointmentStatus::Pending)->create();

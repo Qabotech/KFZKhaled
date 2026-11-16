@@ -4,6 +4,11 @@
 
 @php
     $actionLabels = ['confirmed' => 'Bestätigen', 'completed' => 'Erledigt', 'cancelled' => 'Stornieren'];
+    // A filter is "active" when it differs from the controller defaults (ab heute, Status offen).
+    $hasActiveFilters = $filters['from'] !== \Carbon\CarbonImmutable::now(config('shop.timezone'))->toDateString()
+        || $filters['to'] !== ''
+        || $filters['status'] !== 'open'
+        || $filters['q'] !== '';
 @endphp
 
 @section('content')
@@ -11,10 +16,10 @@
 
     <form method="GET" action="{{ route('admin.appointments.index') }}" class="admin-filters" role="search">
         <label>Ab
-            <input type="date" name="from" value="{{ $filters['from'] }}">
+            <input type="date" name="from" value="{{ $filters['from'] }}" data-de-date>
         </label>
         <label>Bis
-            <input type="date" name="to" value="{{ $filters['to'] }}">
+            <input type="date" name="to" value="{{ $filters['to'] }}" data-de-date>
         </label>
         <label>Status
             <select name="status">
@@ -28,8 +33,14 @@
         <label>Suche
             <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Kennzeichen, Name, Nr.">
         </label>
-        <button type="submit" class="admin-button">Filtern</button>
+        <div class="admin-filters__actions">
+            <button type="submit" class="admin-button">Filtern</button>
+            @if ($hasActiveFilters)
+                <a href="{{ route('admin.appointments.index') }}" class="admin-button">Filter zurücksetzen</a>
+            @endif
+        </div>
     </form>
+    @vite('resources/js/admin/dateInput.ts')
 
     @if ($appointments->isEmpty())
         <p class="admin-muted">Keine Termine für diese Auswahl.</p>

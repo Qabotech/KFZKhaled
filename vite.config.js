@@ -5,8 +5,8 @@ import vue from '@vitejs/plugin-vue';
 export default defineConfig({
     plugins: [
         laravel({
-            // admin.css: separate entry for the Blade admin area (/admin).
-            input: ['resources/css/app.css', 'resources/js/app.ts', 'resources/css/admin.css'],
+            // admin.css / admin/dateInput.ts: separate entries for the Blade admin area (/admin).
+            input: ['resources/css/app.css', 'resources/js/app.ts', 'resources/css/admin.css', 'resources/js/admin/dateInput.ts'],
             refresh: true,
         }),
         vue({

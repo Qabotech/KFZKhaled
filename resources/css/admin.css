@@ -155,6 +155,30 @@ body.admin {
     color: var(--color-text-muted);
 }
 
+.admin-filters__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* German date display over a hidden native date input (resources/js/admin/dateInput.ts). */
+.admin-date {
+    position: relative;
+    display: block;
+}
+
+.admin .admin-date__display {
+    cursor: pointer;
+}
+
+.admin .admin-date__native {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .admin-button {
     display: inline-block;
     min-height: 2.5rem;
