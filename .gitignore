@@ -17,3 +17,5 @@ public/hot
 npm-debug.log
 /auth.json
 /.idea
+/docs
+/legacy
