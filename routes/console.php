@@ -20,3 +20,13 @@ Artisan::command('inspire', function () {
 
 Schedule::command('appointments:complete-past')->dailyAt('03:00')->timezone('Europe/Berlin');
 Schedule::command('model:prune', ['--model' => [Appointment::class]])->dailyAt('03:30')->timezone('Europe/Berlin');
+
+/*
+|--------------------------------------------------------------------------
+| Opening hours from Google Maps
+|--------------------------------------------------------------------------
+| Keeps homepage + booking in step with the Google business profile. On
+| failure (or without GOOGLE_PLACES_API_KEY) the last good hours stay active.
+*/
+
+Schedule::command('opening-hours:sync')->dailyAt('04:00')->timezone('Europe/Berlin');
