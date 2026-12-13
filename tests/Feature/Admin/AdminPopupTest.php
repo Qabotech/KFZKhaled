@@ -96,6 +96,18 @@ class AdminPopupTest extends TestCase
         $this->assertNull($popup->fresh()->image_path);
     }
 
+    public function test_large_images_are_accepted(): void
+    {
+        // No size cap of our own: only the server's PHP upload limit applies.
+        $big = $this->png('gross.png')->size(10 * 1024);
+
+        $this->admin()->post('/admin/popups', $this->payload(['image' => $big]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/admin/popups');
+
+        Storage::disk('public')->assertExists(Popup::sole()->image_path);
+    }
+
     public function test_toggle_and_delete(): void
     {
         $popup = Popup::factory()->create(['image_path' => UploadedFile::fake()->create('x.png')->store('popups', 'public')]);

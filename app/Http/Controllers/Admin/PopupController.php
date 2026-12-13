@@ -78,7 +78,7 @@ final class PopupController extends Controller
             'starts_on' => ['nullable', 'date_format:Y-m-d'],
             'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'active' => ['boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp'],
             'remove_image' => ['boolean'],
         ], [
             'title.required' => 'Bitte einen Titel angeben.',
@@ -95,8 +95,7 @@ final class PopupController extends Controller
             'ends_on.after_or_equal' => 'Das Enddatum darf nicht vor dem Startdatum liegen.',
             'image.image' => 'Das Bild muss eine JPG-, PNG- oder WebP-Datei sein.',
             'image.mimes' => 'Das Bild muss eine JPG-, PNG- oder WebP-Datei sein.',
-            'image.max' => 'Das Bild darf höchstens 2 MB groß sein.',
-            'image.uploaded' => 'Das Bild konnte nicht hochgeladen werden (höchstens 2 MB).',
+            'image.uploaded' => 'Das Bild konnte nicht hochgeladen werden. Möglicherweise ist die Datei zu groß für den Server.',
         ]);
 
         $data['active'] = $request->boolean('active');

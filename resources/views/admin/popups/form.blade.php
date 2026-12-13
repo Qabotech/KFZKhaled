@@ -25,7 +25,7 @@
                     placeholder="z. B. Bis 31.10. sparen Sie 20 % auf den Reifenwechsel.">{{ old('body', $popup->body) }}</textarea>
                 <p class="admin-muted">Nur Text, Zeilenumbrüche bleiben erhalten. Höchstens 1000 Zeichen.</p>
 
-                <label for="popup-image">Bild <span class="admin-muted">(optional, JPG/PNG/WebP, max. 2 MB)</span></label>
+                <label for="popup-image">Bild <span class="admin-muted">(optional, JPG/PNG/WebP)</span></label>
                 @if ($popup->image_path)
                     <img src="{{ route('popup.image', $popup) }}" alt="" class="admin-popup-thumb">
                     <label class="admin-checkbox">
