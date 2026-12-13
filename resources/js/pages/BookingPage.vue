@@ -6,9 +6,9 @@ import { useBooking } from '../booking/useBooking';
 import { useAccount } from '../account/useAccount';
 
 const { config } = useBooking();
-// Known only if the account pages were visited in this tab: /termin itself
-// does not call the account API, so it stays cookie-free.
-const { state: account } = useAccount();
+// Asked from the server only if this browser already has account cookies
+// (loadIfSession): for guests /termin stays cookie-free.
+const { state: account, loadIfSession } = useAccount();
 const loadError = ref<string | null>(null);
 
 async function load(): Promise<void> {
@@ -24,6 +24,7 @@ onMounted(() => {
     if (!config.data) {
         void load();
     }
+    void loadIfSession();
 });
 </script>
 

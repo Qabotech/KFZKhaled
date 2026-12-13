@@ -19,6 +19,16 @@ function xsrfToken(): string | null {
     return match?.[1] ? decodeURIComponent(match[1]) : null;
 }
 
+/**
+ * True if this browser has used the account API (or admin) recently: only
+ * those responses set XSRF-TOKEN, and unlike the session cookie it is
+ * readable by JS. Lets cookie-free pages (/termin) ask "who is logged in?"
+ * without starting a session for guests.
+ */
+export function hasAccountSession(): boolean {
+    return xsrfToken() !== null;
+}
+
 async function request<T>(url: string, init: RequestInit = {}, retried = false): Promise<T> {
     const method = (init.method ?? 'GET').toUpperCase();
 

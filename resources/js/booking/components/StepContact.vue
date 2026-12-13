@@ -1,15 +1,34 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import { useBooking } from '../useBooking';
+import { useAccount } from '../../account/useAccount';
 import type { FieldErrors } from '../types';
 
 defineProps<{ errors: FieldErrors }>();
 
 const { state } = useBooking();
+const { state: account, loadIfSession } = useAccount();
+
+// Logged-in customer: use the account data. Only empty fields are filled, so
+// anything already typed (or changed for this booking) is kept.
+onMounted(async () => {
+    const customer = await loadIfSession();
+    if (!customer) {
+        return;
+    }
+    state.contact.name ||= customer.name;
+    state.contact.email ||= customer.email;
+    state.contact.phone ||= customer.phone ?? '';
+});
 </script>
 
 <template>
     <fieldset class="booking-fieldset">
         <legend class="booking-legend">Ihre Kontaktdaten</legend>
+        <p v-if="account.customer" class="booking-hint booking-account-hint">
+            <i class="fas fa-circle-user" aria-hidden="true"></i>
+            Angemeldet als {{ account.customer.name }} – wir haben Ihre Daten aus dem Kundenkonto übernommen.
+        </p>
 
         <div class="booking-field">
             <label for="contact-name" class="booking-label">Name <span aria-hidden="true">*</span></label>
@@ -40,7 +59,15 @@ const { state } = useBooking();
                 :aria-invalid="errors.email ? 'true' : undefined"
                 aria-describedby="contact-email-hint contact-email-error"
             >
-            <p id="contact-email-hint" class="booking-hint">An diese Adresse senden wir die Bestätigung mit Stornierungslink.</p>
+            <p id="contact-email-hint" class="booking-hint">
+                An diese Adresse senden wir die Bestätigung mit Stornierungslink.
+                <template v-if="account.customer?.emailVerified && state.contact.email.trim().toLowerCase() === account.customer.email">
+                    Der Termin erscheint auch unter „Mein Konto“.
+                </template>
+                <template v-else-if="account.customer">
+                    Unter „Mein Konto“ erscheinen nur Termine, die mit {{ account.customer.email }} gebucht werden{{ account.customer.emailVerified ? '' : ' (nach Bestätigung der Adresse)' }}.
+                </template>
+            </p>
             <p v-if="errors.email" id="contact-email-error" class="booking-error">{{ errors.email }}</p>
         </div>
 
