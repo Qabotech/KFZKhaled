@@ -36,4 +36,9 @@ class ShopConfigTest extends TestCase
         $this->assertGreaterThan(0, $booking['horizon_days']);
         $this->assertSame(12, $booking['retention_months']);
     }
+
+    public function test_mail_sender_name_is_never_the_laravel_placeholder(): void
+    {
+        $this->assertNotSame('Example', config('mail.from.name'));
+    }
 }
