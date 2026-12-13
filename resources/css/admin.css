@@ -390,8 +390,7 @@ a.admin-button--primary:hover  {
 .admin-popup-preview img {
     display: block;
     width: 100%;
-    max-height: 12rem;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .admin-popup-preview__content {
