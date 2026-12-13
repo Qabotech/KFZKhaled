@@ -205,7 +205,17 @@ body.admin {
     background: var(--color-accent);
     border-color: var(--color-accent);
 }
+a.admin-button--primary  {
+    color: var(--color-accent);
+    background: unset;
+    border-color: var(--color-accent);
+}
 
+a.admin-button--primary:hover  {
+    color: black;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
 .admin-button--danger {
     color: var(--admin-error);
     border-color: var(--admin-error);
