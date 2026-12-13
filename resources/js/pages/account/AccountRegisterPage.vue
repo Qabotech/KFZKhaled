@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { AccountError, accountApi } from '../../account/api';
 import { useAccount } from '../../account/useAccount';
 import type { FieldErrors } from '../../account/types';
 
+const route = useRoute();
 const router = useRouter();
+// ?weiter=/termin (from the booking page via the login page). Same-site paths only.
+const next = typeof route.query.weiter === 'string' && /^\/(?!\/)/.test(route.query.weiter) ? route.query.weiter : null;
 const { set } = useAccount();
 
 const form = reactive({ name: '', email: '', phone: '', password: '', password_confirmation: '', privacy: false });
@@ -19,7 +22,7 @@ async function submit(): Promise<void> {
     alert.value = null;
     try {
         set(await accountApi.register(form));
-        await router.push({ name: 'konto' });
+        await (next ? router.push(next) : router.push({ name: 'konto' }));
     } catch (e) {
         if (e instanceof AccountError && e.status === 422) {
             errors.value = e.fieldErrors;

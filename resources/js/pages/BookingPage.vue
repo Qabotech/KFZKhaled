@@ -3,8 +3,12 @@ import { onMounted, ref } from 'vue';
 import BookingWizard from '../booking/components/BookingWizard.vue';
 import { bookingApi, ApiError } from '../booking/api';
 import { useBooking } from '../booking/useBooking';
+import { useAccount } from '../account/useAccount';
 
 const { config } = useBooking();
+// Known only if the account pages were visited in this tab: /termin itself
+// does not call the account API, so it stays cookie-free.
+const { state: account } = useAccount();
 const loadError = ref<string | null>(null);
 
 async function load(): Promise<void> {
@@ -26,7 +30,23 @@ onMounted(() => {
 <template>
     <section class="content booking">
         <div class="container booking__container">
-            <h1 class="booking__title">Termin vereinbaren</h1>
+            <div class="booking__header">
+                <h1 class="booking__title">Termin vereinbaren</h1>
+                <RouterLink
+                    v-if="account.customer"
+                    class="btn btn-outline booking__account"
+                    :to="{ name: 'konto' }"
+                >
+                    <i class="fas fa-circle-user" aria-hidden="true"></i> Mein Konto
+                </RouterLink>
+                <RouterLink
+                    v-else
+                    class="btn btn-outline booking__account"
+                    :to="{ name: 'kontoAnmelden', query: { weiter: '/termin' } }"
+                >
+                    <i class="fas fa-circle-user" aria-hidden="true"></i> Anmelden
+                </RouterLink>
+            </div>
             <p v-if="config.data" class="booking__intro">
                 Buchen Sie Ihren Werkstatttermin bei {{ config.data.shop.name }}, {{ config.data.shop.address.street }},
                 {{ config.data.shop.address.zipCity }}, online in wenigen Schritten.

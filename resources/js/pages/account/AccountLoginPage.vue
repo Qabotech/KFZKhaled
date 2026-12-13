@@ -1,12 +1,27 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { onMounted, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { AccountError, accountApi } from '../../account/api';
 import { useAccount } from '../../account/useAccount';
 import type { FieldErrors } from '../../account/types';
 
+const route = useRoute();
 const router = useRouter();
-const { set } = useAccount();
+const { load, set } = useAccount();
+
+// ?weiter=/termin: back to where the visitor came from. Same-site paths only.
+const next = typeof route.query.weiter === 'string' && /^\/(?!\/)/.test(route.query.weiter) ? route.query.weiter : null;
+
+function proceed(): Promise<unknown> {
+    return next ? router.push(next) : router.push({ name: 'konto' });
+}
+
+// Already logged in (e.g. via "Angemeldet bleiben"): skip the form.
+onMounted(async () => {
+    if (await load().catch(() => null)) {
+        await proceed();
+    }
+});
 
 const form = reactive({ email: '', password: '', remember: false });
 const errors = ref<FieldErrors>({});
@@ -19,7 +34,7 @@ async function submit(): Promise<void> {
     alert.value = null;
     try {
         set(await accountApi.login(form));
-        await router.push({ name: 'konto' });
+        await proceed();
     } catch (e) {
         if (e instanceof AccountError && e.status === 422) {
             errors.value = e.fieldErrors;
@@ -81,7 +96,7 @@ async function submit(): Promise<void> {
             </form>
 
             <p class="account-switch">
-                Noch kein Konto? <RouterLink :to="{ name: 'kontoRegistrieren' }">Jetzt registrieren</RouterLink>
+                Noch kein Konto? <RouterLink :to="{ name: 'kontoRegistrieren', query: next ? { weiter: next } : {} }">Jetzt registrieren</RouterLink>
             </p>
         </div>
     </section>

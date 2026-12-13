@@ -583,3 +583,24 @@
         transition: none !important;
     }
 }
+
+/* Title + "Anmelden"/"Mein Konto" button on /termin (BookingPage.vue). */
+.booking__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+}
+
+.booking__header .booking__title {
+    margin-bottom: 0;
+}
+
+.booking__account {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+}
