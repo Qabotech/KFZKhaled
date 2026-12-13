@@ -60,6 +60,7 @@ class PopupApiTest extends TestCase
             ->assertOk()
             ->assertHeader('Cache-Control', 'max-age=60, public')
             ->assertJsonPath('popup.id', $new->id)
+            ->assertJsonPath('popup.version', $new->updated_at->timestamp)
             ->assertJsonPath('popup.title', 'Neu')
             ->assertJsonPath('popup.body', "Zeile 1\nZeile 2")
             ->assertJsonPath('popup.button', ['label' => 'Mehr', 'url' => '/#services'])

@@ -1,7 +1,36 @@
 <script lang="ts">
 // Module scope (not per component instance): survives navigating away from
-// and back to the homepage within the SPA, resets on reload = once per visit.
+// and back to the homepage within the SPA.
 let shownThisVisit = false;
+
+/**
+ * After the visitor closes a popup it stays closed on later visits too. Only
+ * written on that explicit close and holds no identifier, just "popup <id>,
+ * version <updated_at> was closed" (same reasoning as storing the cookie
+ * choice itself: it carries out the visitor's own decision). Editing the
+ * popup or creating a new one changes the key, so it shows again.
+ */
+const DISMISSED_KEY = 'kfz.popup.dismissed';
+
+function dismissedKey(popup: { id: number; version: number }): string {
+    return `${popup.id}:${popup.version}`;
+}
+
+function wasDismissed(popup: { id: number; version: number }): boolean {
+    try {
+        return window.localStorage.getItem(DISMISSED_KEY) === dismissedKey(popup);
+    } catch {
+        return false; // storage blocked: fall back to once per visit
+    }
+}
+
+function rememberDismissed(popup: { id: number; version: number }): void {
+    try {
+        window.localStorage.setItem(DISMISSED_KEY, dismissedKey(popup));
+    } catch {
+        // storage blocked: the in-memory flag still prevents a repeat this visit
+    }
+}
 </script>
 
 <script setup lang="ts">
@@ -11,6 +40,7 @@ import { useConsent } from '../consent/useConsent';
 
 interface PopupData {
     id: number;
+    version: number;
     title: string;
     body: string;
     imageUrl: string | null;
@@ -19,9 +49,9 @@ interface PopupData {
 
 /**
  * News/offer popup on the homepage (managed in /admin/popups, API: /api/popup).
- * Shown once per visit: the "closed" flag lives in memory only, so nothing is
- * stored on the device (no cookie/localStorage before consent). Waits until
- * the cookie banner has been answered so two overlays never stack.
+ * Shown until the visitor closes it (remembered across visits, see
+ * DISMISSED_KEY). Waits until the cookie banner has been answered so two
+ * overlays never stack.
  */
 const popup = ref<PopupData | null>(null);
 const dialog = ref<HTMLDialogElement | null>(null);
@@ -43,6 +73,13 @@ async function open(): Promise<void> {
 
 function close(): void {
     dialog.value?.close();
+}
+
+// Fires for every way of closing: ×, "Schließen", the popup's button, Esc, backdrop.
+function onClosed(): void {
+    if (popup.value) {
+        rememberDismissed(popup.value);
+    }
 }
 
 function onBackdropClick(event: MouseEvent): void {
@@ -67,7 +104,7 @@ onMounted(async () => {
     } catch {
         return;
     }
-    if (!popup.value) {
+    if (!popup.value || wasDismissed(popup.value)) {
         return;
     }
 
@@ -101,6 +138,7 @@ onUnmounted(() => {
         aria-labelledby="site-popup-title"
         aria-describedby="site-popup-body"
         @click="onBackdropClick"
+        @close="onClosed"
     >
         <div class="site-popup__card">
             <button type="button" class="site-popup__close" aria-label="Schließen" @click="close">

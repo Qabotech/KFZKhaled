@@ -1,6 +1,12 @@
 /* Homepage news/offer popup (resources/js/components/SitePopup.vue). */
 
 .site-popup {
+    /* Centre on screen. style.css resets every margin to 0 (`* { margin: 0 }`),
+       which removes the browser's own `margin: auto` centring of <dialog>. */
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
     width: min(32rem, calc(100vw - 2rem));
     max-height: calc(100vh - 2rem);
     padding: 0;

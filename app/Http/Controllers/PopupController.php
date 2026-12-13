@@ -20,6 +20,8 @@ final class PopupController extends Controller
 
         return response()->json(['popup' => $popup ? [
             'id' => $popup->id,
+            // Changes when the popup is edited: a visitor who closed it sees the new version.
+            'version' => $popup->updated_at?->timestamp ?? 0,
             'title' => $popup->title,
             'body' => $popup->body,
             'imageUrl' => $popup->image_path
