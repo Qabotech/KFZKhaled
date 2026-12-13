@@ -12,8 +12,11 @@ const links = [
     { to: '/impressum', label: 'Impressum' },
     { to: '/datenschutz', label: 'Datenschutz' },
     { to: '/agb', label: 'AGB' },
-    { to: '/konto', label: 'Mein Konto' },
 ] as const;
+
+// Shown as an icon at the end of the menu; the label stays for screen readers
+// and is visible in the opened mobile menu.
+const accountLink = { to: '/konto', label: 'Mein Konto' } as const;
 
 const menuOpen = ref(false);
 const route = useRoute();
@@ -76,6 +79,17 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown));
             <ul class="nav-menu" :class="{ active: menuOpen }">
                 <li v-for="link in links" :key="link.to">
                     <RouterLink :to="link.to" class="nav-link" @click="onLinkClick(link.to)">{{ link.label }}</RouterLink>
+                </li>
+                <li>
+                    <RouterLink
+                        :to="accountLink.to"
+                        class="nav-link nav-link--account"
+                        :title="accountLink.label"
+                        @click="onLinkClick(accountLink.to)"
+                    >
+                        <i class="fas fa-circle-user" aria-hidden="true"></i>
+                        <span class="nav-link__label">{{ accountLink.label }}</span>
+                    </RouterLink>
                 </li>
             </ul>
         </nav>
