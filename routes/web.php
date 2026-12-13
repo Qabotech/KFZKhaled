@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Appointments\AppointmentPdfController;
 use App\Http\Controllers\Appointments\CancelAppointmentController;
 use App\Http\Controllers\SpaController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,12 @@ Route::name('appointments.')->group(function () {
     Route::get('/termin/{token}/stornieren', [CancelAppointmentController::class, 'show'])
         ->whereUuid('token')
         ->name('cancel.show');
+
+    // Appointment as PDF (download button for guests). Token = credential.
+    Route::get('/termin/{token}/pdf', AppointmentPdfController::class)
+        ->whereUuid('token')
+        ->middleware('throttle:appointments-cancel')
+        ->name('pdf');
 
     Route::post('/termin/{token}/stornieren', CancelAppointmentController::class)
         ->whereUuid('token')

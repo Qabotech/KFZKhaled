@@ -3,12 +3,15 @@ import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { bookingApi, ApiError } from '../booking/api';
 import { useBooking } from '../booking/useBooking';
+import { useAccount } from '../account/useAccount';
 import { formatLongDate, splitIso } from '../booking/format';
 import type { CancelRecap } from '../booking/types';
 
 const route = useRoute();
 const token = String(route.params.token ?? '');
 const { config } = useBooking();
+// Guests get the PDF; logged-in customers see the appointment under "Mein Konto".
+const { state: account } = useAccount();
 
 const recap = ref<CancelRecap | null>(null);
 const loading = ref(true);
@@ -106,6 +109,12 @@ async function cancel(): Promise<void> {
                 </template>
 
                 <div class="booking-actions">
+                    <a
+                        v-if="recap && recap.status !== 'cancelled' && !account.customer"
+                        class="btn btn-outline"
+                        :href="`/termin/${token}/pdf`"
+                        download
+                    ><i class="fas fa-file-pdf" aria-hidden="true"></i> Termin als PDF</a>
                     <RouterLink class="btn btn-outline" to="/termin">Neuen Termin buchen</RouterLink>
                 </div>
             </div>
