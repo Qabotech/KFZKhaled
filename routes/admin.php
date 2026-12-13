@@ -13,12 +13,12 @@ use Illuminate\Support\Facades\Route;
 | Registered in bootstrap/app.php. Session + CSRF only here.
 */
 
-Route::middleware('guest')->group(function () {
+Route::middleware('guest:web')->group(function () {
     Route::get('login', [AuthController::class, 'create'])->name('login');
     Route::post('login', [AuthController::class, 'store'])->middleware('throttle:admin-login')->name('login.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth:web')->group(function () {
     Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
 
     Route::redirect('/', '/admin/termine');

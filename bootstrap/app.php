@@ -25,13 +25,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->prefix('admin')
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));
+
+            // Customer accounts: JSON API + e-mail confirmation link. Same
+            // session/CSRF setup as the admin area, own guard ("customer").
+            Route::middleware('customer')
+                ->prefix('konto')
+                ->name('customer.')
+                ->group(base_path('routes/customer.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // DSGVO/TTDSG: the site has no forms, login or other server-side state,
-        // so a session cookie and an XSRF-TOKEN cookie are not strictly
-        // necessary. Without these the site sets no cookies at all before
-        // consent. Re-add them if a form or login is ever introduced.
+        // DSGVO/TTDSG: public pages keep no server-side state, so a session
+        // cookie and an XSRF-TOKEN cookie are not strictly necessary there.
+        // Without these the site sets no cookies at all before consent. Only
+        // the "admin" and "customer" groups below (logins) start sessions.
         $middleware->web(remove: [
             StartSession::class,
             ShareErrorsFromSession::class,
@@ -50,12 +57,21 @@ return Application::configure(basePath: dirname(__DIR__))
             SubstituteBindings::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn (): string => route('admin.login'));
+        $middleware->group('customer', [
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ValidateCsrfToken::class,
+            SubstituteBindings::class,
+        ]);
+
+        // Customer API guests get JSON 401 (expectsJson); anything else is an admin page.
+        $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('konto/*') ? '/konto/anmelden' : route('admin.login'));
         $middleware->redirectUsersTo(fn (): string => route('admin.appointments.index'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // API errors (validation, 404, 429 …) are always JSON.
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request): bool => $request->is('api/*', 'konto/api/*') || $request->expectsJson(),
         );
     })->create();

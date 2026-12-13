@@ -32,14 +32,14 @@ final class CancelAppointmentController extends Controller
     /** GET /api/appointments/by-token/{token}: recap for the cancel page. */
     public function lookup(string $token): JsonResponse
     {
-        return response()->json($this->recap($this->find($token)));
+        return response()->json($this->find($token)->toRecap());
     }
 
     /** POST /termin/{token}/stornieren */
     public function __invoke(Request $request, AppointmentMailer $mailer, string $token): JsonResponse|RedirectResponse
     {
         $appointment = $this->find($token);
-        $error = $this->cancellationError($appointment);
+        $error = $appointment->cancellationError();
 
         if ($error === null) {
             $appointment->update([
@@ -55,34 +55,12 @@ final class CancelAppointmentController extends Controller
         }
 
         return $error === null
-            ? response()->json($this->recap($appointment))
-            : response()->json(['message' => $error] + $this->recap($appointment), 409);
+            ? response()->json($appointment->toRecap())
+            : response()->json(['message' => $error] + $appointment->toRecap(), 409);
     }
 
     private function find(string $token): Appointment
     {
         return Appointment::query()->with('services')->where('cancellation_token', $token)->firstOrFail();
-    }
-
-    private function cancellationError(Appointment $appointment): ?string
-    {
-        return match (true) {
-            $appointment->status === AppointmentStatus::Cancelled => 'Dieser Termin wurde bereits storniert.',
-            ! $appointment->status->isCancellable(),
-            $appointment->starts_at <= CarbonImmutable::now() => 'Dieser Termin kann online nicht mehr storniert werden. Bitte rufen Sie uns an: '.config('shop.phone'),
-            default => null,
-        };
-    }
-
-    private function recap(Appointment $appointment): array
-    {
-        return [
-            'reference' => $appointment->reference,
-            'status' => $appointment->status->value,
-            'startsAt' => $appointment->localStart()->toIso8601String(),
-            'endsAt' => $appointment->localEnd()->toIso8601String(),
-            'services' => $appointment->services->pluck('name'),
-            'cancellable' => $this->cancellationError($appointment) === null,
-        ];
     }
 }

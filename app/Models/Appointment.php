@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection;
 
 /**
  * @property CarbonImmutable $starts_at UTC
@@ -104,5 +105,36 @@ class Appointment extends Model
         return static::query()
             ->whereIn('status', [AppointmentStatus::Cancelled, AppointmentStatus::Completed])
             ->where('ends_at', '<', now()->subMonths(config('shop.booking.retention_months')));
+    }
+
+    /**
+     * Why the customer may not cancel online (German message), or null if they may.
+     * Used by the cancel page and the customer account.
+     */
+    public function cancellationError(): ?string
+    {
+        return match (true) {
+            $this->status === AppointmentStatus::Cancelled => 'Dieser Termin wurde bereits storniert.',
+            ! $this->status->isCancellable(),
+            $this->starts_at <= CarbonImmutable::now() => 'Dieser Termin kann online nicht mehr storniert werden. Bitte rufen Sie uns an: '.config('shop.phone'),
+            default => null,
+        };
+    }
+
+    /**
+     * Recap without personal data (services must be loaded).
+     *
+     * @return array{reference: string, status: string, startsAt: string, endsAt: string, services: Collection<int, string>, cancellable: bool}
+     */
+    public function toRecap(): array
+    {
+        return [
+            'reference' => $this->reference,
+            'status' => $this->status->value,
+            'startsAt' => $this->localStart()->toIso8601String(),
+            'endsAt' => $this->localEnd()->toIso8601String(),
+            'services' => $this->services->pluck('name'),
+            'cancellable' => $this->cancellationError() === null,
+        ];
     }
 }
