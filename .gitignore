@@ -19,3 +19,6 @@ npm-debug.log
 /.idea
 /docs
 /legacy
+
+# Hostinger deploy target (local only)
+/.hostinger/
