@@ -5,12 +5,14 @@ namespace App\Services\Appointments;
 use App\Models\Appointment;
 use App\Models\BlockedSlot;
 use App\Models\Service;
+use App\Services\OpeningHours\OpeningHours;
 use Carbon\CarbonImmutable;
 
 /**
  * Computes bookable time slots for the single shop location.
  *
- * Slots come from config('shop.opening_hours') on a fixed grid
+ * Slots come from OpeningHours::weekly() (hours synced from Google Maps,
+ * else config('shop.opening_hours')) on a fixed grid
  * (shop.booking.slot_step_minutes). A slot is offered only if the whole
  * appointment fits inside ONE opening interval (e.g. not across the
  * Friday lunch break). It is available if it lies after the lead time, no
@@ -24,6 +26,13 @@ use Carbon\CarbonImmutable;
  */
 final class SlotEngine
 {
+    private readonly OpeningHours $openingHours;
+
+    public function __construct(?OpeningHours $openingHours = null)
+    {
+        $this->openingHours = $openingHours ?? app(OpeningHours::class);
+    }
+
     /**
      * Total duration of the given active services, rounded up to the grid.
      * Returns 0 if none of the IDs is an active service.
@@ -116,7 +125,7 @@ final class SlotEngine
             return [];
         }
 
-        $intervals = config('shop.opening_hours')[$day->isoWeekday()] ?? [];
+        $intervals = $this->openingHours->weekly()[$day->isoWeekday()] ?? [];
         $earliest = CarbonImmutable::now($this->timezone())->addMinutes((int) config('shop.booking.min_lead_minutes'));
         $capacity = (int) config('shop.booking.capacity');
         $step = $this->step();

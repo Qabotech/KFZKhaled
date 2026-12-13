@@ -9,19 +9,20 @@ use App\Http\Requests\Appointments\StoreAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Services\Appointments\SlotEngine;
+use App\Services\OpeningHours\OpeningHours;
 use App\Support\AppointmentMailer;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 
 /**
  * JSON endpoints for the booking wizard (resources/js/booking).
- * Shop data always comes from config/shop.php.
+ * Shop data comes from config/shop.php; opening hours from OpeningHours.
  */
 final class BookingApiController extends Controller
 {
     public function __construct(private readonly SlotEngine $slots) {}
 
-    public function bootstrap(): JsonResponse
+    public function bootstrap(OpeningHours $openingHours): JsonResponse
     {
         $shop = config('shop');
         $today = CarbonImmutable::now($shop['timezone'])->startOfDay();
@@ -37,7 +38,7 @@ final class BookingApiController extends Controller
                 'phone' => $shop['phone'],
                 'email' => $shop['email'],
                 'timezone' => $shop['timezone'],
-                'openingHours' => $shop['opening_hours'],
+                'openingHours' => $openingHours->weekly(),
             ],
             'booking' => [
                 'slotStepMinutes' => $shop['booking']['slot_step_minutes'],

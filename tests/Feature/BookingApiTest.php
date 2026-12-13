@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Appointment;
 use App\Models\Service;
+use App\Services\OpeningHours\OpeningHours;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -43,6 +44,17 @@ class BookingApiTest extends TestCase
             ->assertJsonPath('services.0.priceFrom', null)
             ->assertJsonPath('services.1.priceFrom', 49)
             ->assertJsonPath('turnstile.enabled', false);
+    }
+
+    public function test_bootstrap_returns_synced_opening_hours(): void
+    {
+        $week = array_fill_keys(range(1, 7), [['08:00', '16:00']]);
+        app(OpeningHours::class)->store($week);
+
+        $this->getJson('/api/appointments/bootstrap')
+            ->assertOk()
+            ->assertJsonPath('shop.openingHours.1', [['08:00', '16:00']])
+            ->assertJsonPath('shop.openingHours.7', [['08:00', '16:00']]);
     }
 
     public function test_slots_endpoint(): void

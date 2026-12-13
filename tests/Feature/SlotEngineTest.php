@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\BlockedSlot;
 use App\Models\Service;
 use App\Services\Appointments\SlotEngine;
+use App\Services\OpeningHours\OpeningHours;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -228,5 +229,20 @@ class SlotEngineTest extends TestCase
         $this->assertSame(60, $this->engine->durationFor([$a->id, $inactive->id]));
         $this->assertSame(0, $this->engine->durationFor([$inactive->id]));
         $this->assertSame(0, $this->engine->durationFor([]));
+    }
+
+    public function test_hours_synced_from_google_replace_the_config_hours(): void
+    {
+        $week = array_fill_keys(range(1, 7), []);
+        $week[4] = [['13:00', '15:00']]; // Thursday afternoon only
+        app(OpeningHours::class)->store($week);
+
+        $engine = new SlotEngine;
+
+        $this->assertSame(['13:00', '13:30', '14:00'], array_map(
+            fn (array $slot): string => $slot['time'],
+            $engine->slotsFor('2027-03-18', 60),
+        ));
+        $this->assertSame([], $engine->slotsFor('2027-03-19', 60)); // Friday now closed
     }
 }
