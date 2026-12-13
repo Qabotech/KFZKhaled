@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\OpeningHours\GooglePlacesClient;
+use App\Services\OpeningHours\OpeningHours;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(OpeningHours::class);
+        $this->app->bind(GooglePlacesClient::class, fn (): GooglePlacesClient => new GooglePlacesClient(
+            (string) config('services.google_places.key'),
+        ));
     }
 
     /**

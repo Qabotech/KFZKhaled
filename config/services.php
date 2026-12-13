@@ -42,4 +42,12 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // Opening hours are synced daily from the Google Maps business profile
+    // (php artisan opening-hours:sync). Server-side only: visitors never
+    // contact Google. Without key/place id, config('shop.opening_hours') is used.
+    'google_places' => [
+        'key' => env('GOOGLE_PLACES_API_KEY'),
+        'place_id' => env('GOOGLE_PLACE_ID'),
+    ],
+
 ];
