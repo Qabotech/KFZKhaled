@@ -35,6 +35,36 @@
             "description": "Gebuchten Werkstatttermin beim Kfz Meisterbetrieb Khaled stornieren.",
             "robots": "noindex"
         },
+        "konto": {
+            "path": "/konto",
+            "title": "Mein Konto - Kfz Meisterbetrieb Khaled",
+            "description": "Ihre Werkstatttermine beim Kfz Meisterbetrieb Khaled im Überblick.",
+            "robots": "noindex"
+        },
+        "kontoAnmelden": {
+            "path": "/konto/anmelden",
+            "title": "Anmelden - Kfz Meisterbetrieb Khaled",
+            "description": "Melden Sie sich in Ihrem Kundenkonto beim Kfz Meisterbetrieb Khaled an.",
+            "robots": "noindex"
+        },
+        "kontoRegistrieren": {
+            "path": "/konto/registrieren",
+            "title": "Konto erstellen - Kfz Meisterbetrieb Khaled",
+            "description": "Erstellen Sie ein Kundenkonto, um Ihre Werkstatttermine zu verfolgen.",
+            "robots": "noindex"
+        },
+        "kontoPasswortVergessen": {
+            "path": "/konto/passwort-vergessen",
+            "title": "Passwort vergessen - Kfz Meisterbetrieb Khaled",
+            "description": "Setzen Sie das Passwort Ihres Kundenkontos zurück.",
+            "robots": "noindex"
+        },
+        "kontoPasswortNeu": {
+            "path": "/konto/passwort-neu",
+            "title": "Neues Passwort - Kfz Meisterbetrieb Khaled",
+            "description": "Legen Sie ein neues Passwort für Ihr Kundenkonto fest.",
+            "robots": "noindex"
+        },
         "notFound": {
             "path": null,
             "title": "Seite nicht gefunden - Kfz Meisterbetrieb Khaled",

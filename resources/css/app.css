@@ -11,3 +11,4 @@
 
 /* Appointment booking (/termin): scoped to .booking. */
 @import './components/booking.css';
+@import './components/account.css';

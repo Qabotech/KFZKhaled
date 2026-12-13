@@ -33,6 +33,20 @@ class AccountEmailTest extends TestCase
         $this->assertStringContainsString('signature=', $mail->actionUrl);
     }
 
+    public function test_rendered_mails_contain_no_english_layout_text(): void
+    {
+        $customer = Customer::factory()->unverified()->create();
+
+        foreach ([(new VerifyEmail)->toMail($customer), (new ResetPassword('token'))->toMail($customer)] as $mail) {
+            $html = (string) $mail->render();
+
+            $this->assertStringContainsString('kopieren Sie bitte diesen Link in Ihren Browser', $html);
+            $this->assertStringContainsString('Alle Rechte vorbehalten.', $html);
+            $this->assertStringNotContainsString('trouble clicking', $html);
+            $this->assertStringNotContainsString('All rights reserved', $html);
+        }
+    }
+
     public function test_signed_link_confirms_the_email_without_login(): void
     {
         $customer = Customer::factory()->unverified()->create();

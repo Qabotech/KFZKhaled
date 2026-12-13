@@ -29,6 +29,12 @@ export const router = createRouter({
             component: () => import('./pages/CancelBookingPage.vue'),
             meta: { page: 'terminStornieren' },
         },
+        // Customer account (lazy-loaded; API in resources/js/account).
+        { path: '/konto', name: 'konto', component: () => import('./pages/account/AccountOverviewPage.vue'), meta: { page: 'konto' } },
+        { path: '/konto/anmelden', name: 'kontoAnmelden', component: () => import('./pages/account/AccountLoginPage.vue'), meta: { page: 'kontoAnmelden' } },
+        { path: '/konto/registrieren', name: 'kontoRegistrieren', component: () => import('./pages/account/AccountRegisterPage.vue'), meta: { page: 'kontoRegistrieren' } },
+        { path: '/konto/passwort-vergessen', name: 'kontoPasswortVergessen', component: () => import('./pages/account/AccountForgotPasswordPage.vue'), meta: { page: 'kontoPasswortVergessen' } },
+        { path: '/konto/passwort-neu', name: 'kontoPasswortNeu', component: () => import('./pages/account/AccountResetPasswordPage.vue'), meta: { page: 'kontoPasswortNeu' } },
         { path: '/:pathMatch(.*)*', name: 'notFound', component: NotFoundPage, meta: { page: 'notFound' } },
     ],
     scrollBehavior(to, from, savedPosition) {

@@ -95,6 +95,11 @@ class RoutesTest extends TestCase
             'impressum' => ['/impressum'],
             'datenschutz' => ['/datenschutz'],
             'agb' => ['/agb'],
+            'konto' => ['/konto'],
+            'konto anmelden' => ['/konto/anmelden'],
+            'konto registrieren' => ['/konto/registrieren'],
+            'konto passwort vergessen' => ['/konto/passwort-vergessen'],
+            'konto passwort neu' => ['/konto/passwort-neu?token=abc&email=a%40b.de'],
             'redirect' => ['/index.html'],
             '404' => ['/does-not-exist'],
         ];
@@ -130,5 +135,26 @@ class RoutesTest extends TestCase
         $response->assertSee('<meta name="robots" content="noindex">', false);
         $response->assertDontSee('rel="canonical"', false);
         $response->assertSee('data-page="notFound"', false);
+    }
+
+    public static function accountPages(): array
+    {
+        return [
+            'konto' => ['/konto', 'Mein Konto - Kfz Meisterbetrieb Khaled'],
+            'anmelden' => ['/konto/anmelden', 'Anmelden - Kfz Meisterbetrieb Khaled'],
+            'registrieren' => ['/konto/registrieren', 'Konto erstellen - Kfz Meisterbetrieb Khaled'],
+            'passwort vergessen' => ['/konto/passwort-vergessen', 'Passwort vergessen - Kfz Meisterbetrieb Khaled'],
+            'passwort neu' => ['/konto/passwort-neu', 'Neues Passwort - Kfz Meisterbetrieb Khaled'],
+        ];
+    }
+
+    #[DataProvider('accountPages')]
+    public function test_account_pages_render_the_spa_shell_with_noindex(string $uri, string $title): void
+    {
+        $this->get($uri)
+            ->assertOk()
+            ->assertSee("<title>{$title}</title>", false)
+            ->assertSee('<meta name="robots" content="noindex">', false)
+            ->assertSee('<div id="app"', false);
     }
 }

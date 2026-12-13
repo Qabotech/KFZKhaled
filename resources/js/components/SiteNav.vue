@@ -12,6 +12,7 @@ const links = [
     { to: '/impressum', label: 'Impressum' },
     { to: '/datenschutz', label: 'Datenschutz' },
     { to: '/agb', label: 'AGB' },
+    { to: '/konto', label: 'Mein Konto' },
 ] as const;
 
 const menuOpen = ref(false);

@@ -40,6 +40,22 @@ Route::name('appointments.')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Customer account ("Mein Konto")
+|--------------------------------------------------------------------------
+| Cookie-free Vue pages; the session starts only when they call the account
+| API (routes/customer.php, prefix /konto/api).
+*/
+
+Route::name('account.')->group(function () {
+    Route::get('/konto', [SpaController::class, 'show'])->defaults('page', 'konto')->name('overview');
+    Route::get('/konto/anmelden', [SpaController::class, 'show'])->defaults('page', 'kontoAnmelden')->name('login');
+    Route::get('/konto/registrieren', [SpaController::class, 'show'])->defaults('page', 'kontoRegistrieren')->name('register');
+    Route::get('/konto/passwort-vergessen', [SpaController::class, 'show'])->defaults('page', 'kontoPasswortVergessen')->name('password.forgot');
+    Route::get('/konto/passwort-neu', [SpaController::class, 'show'])->defaults('page', 'kontoPasswortNeu')->name('password.reset');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Legacy URLs → permanent redirects
 |--------------------------------------------------------------------------
 | The old static site served .html files. Keep inbound links and search
