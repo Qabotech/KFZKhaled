@@ -8,9 +8,11 @@
         $date = fn ($d) => $d?->format('d.m.Y');
     @endphp
 
-    <div class="admin-actions">
+    <div class="admin-page-header">
         <h1>Popups</h1>
-        <a class="admin-button admin-button--primary" href="{{ route('admin.popups.create') }}">Neues Popup</a>
+        <a class="admin-button admin-button--primary" href="{{ route('admin.popups.create') }}">
+            <span aria-hidden="true">+</span> Neues Popup
+        </a>
     </div>
     <p class="admin-muted">
         Neuigkeiten und Angebote, die auf der Startseite als Fenster erscheinen – einmal pro Besuch.

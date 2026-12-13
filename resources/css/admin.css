@@ -180,7 +180,14 @@ body.admin {
 }
 
 .admin-button {
-    display: inline-block;
+    /* inline-flex: links (<a class="admin-button">) centre their text like <button>s. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    box-sizing: border-box;
+    line-height: 1.2;
+    white-space: nowrap;
     min-height: 2.5rem;
     padding: 0.45rem 1rem;
     font: inherit;
@@ -238,7 +245,22 @@ body.admin {
 .admin-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.4rem;
+}
+
+/* Page title with its main action on the right (e.g. Popups → "Neues Popup"). */
+.admin-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.admin-main .admin-page-header h1 {
+    margin: 0;
 }
 
 .admin-actions form {
@@ -312,7 +334,12 @@ body.admin {
 .admin-popup-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.4rem;
+}
+
+.admin-popup-actions form {
+    margin: 0;
 }
 
 .admin-popup-layout {
