@@ -1,0 +1,101 @@
+/* Homepage news/offer popup (resources/js/components/SitePopup.vue). */
+
+.site-popup {
+    width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+    overflow: visible;
+}
+
+.site-popup::backdrop {
+    background: rgb(0 0 0 / 0.65);
+    backdrop-filter: blur(2px);
+}
+
+.site-popup[open] {
+    animation: site-popup-in 0.25s ease-out;
+}
+
+@keyframes site-popup-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-popup[open] { animation: none; }
+}
+
+.site-popup__card {
+    position: relative;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    background: var(--card-gradient);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--primary-color);
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.5);
+}
+
+.site-popup__image {
+    display: block;
+    width: 100%;
+    max-height: 16rem;
+    object-fit: cover;
+}
+
+.site-popup__content {
+    padding: var(--spacing-md, 1.5rem);
+}
+
+.site-popup__title {
+    margin: 0 2rem var(--spacing-sm, 0.75rem) 0;
+    font-family: var(--font-display, inherit);
+    font-size: var(--fs-3, 1.5rem);
+    line-height: 1.2;
+}
+
+.site-popup__body {
+    margin: 0 0 var(--spacing-md, 1.5rem);
+    white-space: pre-line;
+    color: var(--color-text-muted);
+}
+
+.site-popup__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.site-popup__close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.site-popup__close:hover,
+.site-popup__close:focus-visible {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.site-popup .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

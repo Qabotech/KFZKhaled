@@ -5,6 +5,7 @@ import { useFadeInOnScroll } from '../composables/useFadeInOnScroll';
 import { useParallax } from '../composables/useParallax';
 import ConsentGate from '../components/ConsentGate.vue';
 import CookieConsent from '../components/CookieConsent.vue';
+import SitePopup from '../components/SitePopup.vue';
 
 // Markup and classes ported 1:1 from legacy/index.html (commented-out
 // sections omitted). Behaviour from legacy/script.js and the inline script.
@@ -183,4 +184,5 @@ onUnmounted(() => clearTimeout(heroTimer));
 
     <!-- Cookie consent pilot: home page only. -->
     <CookieConsent />
+    <SitePopup />
 </template>
