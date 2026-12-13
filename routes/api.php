@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Appointments\BookingApiController;
 use App\Http\Controllers\Appointments\CancelAppointmentController;
+use App\Http\Controllers\PopupController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,3 +28,11 @@ Route::prefix('appointments')->name('appointments.')->group(function () {
         ->middleware('throttle:appointments-store')
         ->name('store');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Homepage popup (news/offers, managed in /admin/popups)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('popup', [PopupController::class, 'current'])->name('popup');

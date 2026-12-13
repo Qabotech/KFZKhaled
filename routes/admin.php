@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BlockedSlotController;
+use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\ServiceController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,4 +34,8 @@ Route::middleware('auth:web')->group(function () {
     Route::get('leistungen', [ServiceController::class, 'index'])->name('services.index');
     Route::post('leistungen', [ServiceController::class, 'store'])->name('services.store');
     Route::put('leistungen/{service}', [ServiceController::class, 'update'])->name('services.update');
+
+    Route::resourceVerbs(['create' => 'neu', 'edit' => 'bearbeiten']);
+    Route::resource('popups', PopupController::class)->except('show');
+    Route::post('popups/{popup}/umschalten', [PopupController::class, 'toggle'])->name('popups.toggle');
 });

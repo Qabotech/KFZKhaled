@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Appointments\AppointmentPdfController;
 use App\Http\Controllers\Appointments\CancelAppointmentController;
+use App\Http\Controllers\PopupController;
 use App\Http\Controllers\SpaController;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +61,9 @@ Route::name('account.')->group(function () {
     Route::get('/konto/passwort-vergessen', [SpaController::class, 'show'])->defaults('page', 'kontoPasswortVergessen')->name('password.forgot');
     Route::get('/konto/passwort-neu', [SpaController::class, 'show'])->defaults('page', 'kontoPasswortNeu')->name('password.reset');
 });
+
+// Image of the homepage popup (streamed from the "public" disk).
+Route::get('/popup-bild/{popup}', [PopupController::class, 'image'])->name('popup.image');
 
 /*
 |--------------------------------------------------------------------------
