@@ -65,7 +65,8 @@ onUnmounted(() => clearTimeout(heroTimer));
         <div class="container">
             <div class="about-grid">
                 <div class="about-image">
-                    <img src="https://images.unsplash.com/photo-1487754180451-c456f719a1fc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Mechaniker arbeitet am Auto" loading="lazy">
+                    <!-- Photo: HNA (article linked on /ueber-uns). -->
+                    <img src="https://www.hna.de/asset/khaled-abdo-alkaddour-ist-der-inhaber-eines-kfz-betriebs-in-waldkappel-er-kam-als-fluechtling-nach-deutschland-betrieb-zieht-ab-dem-oktober-2026-nach-2tl138cpk59wtvs6kc7rxjk.webp" alt="Kfz-Meister Khaled Abdo Alkaddour, Inhaber des Kfz-Meisterbetriebs in Waldkappel" loading="lazy" referrerpolicy="no-referrer">
                 </div>
                 <div class="about-content">
                     <h2 class="section-title">Über uns</h2>
