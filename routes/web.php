@@ -3,6 +3,7 @@
 use App\Http\Controllers\Appointments\AppointmentPdfController;
 use App\Http\Controllers\Appointments\CancelAppointmentController;
 use App\Http\Controllers\PopupController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SpaController;
 use Illuminate\Support\Facades\Route;
 
@@ -88,4 +89,7 @@ Route::permanentRedirect('/footer.html', '/');
 Route::permanentRedirect('/head.html', '/');
 
 // Anything else: real 404 status with the SPA "not found" page.
+// Sitemap for search engines, built from resources/js/data/seo.json.
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
 Route::fallback([SpaController::class, 'notFound']);
