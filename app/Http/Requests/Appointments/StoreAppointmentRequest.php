@@ -15,6 +15,11 @@ class StoreAppointmentRequest extends FormRequest
 {
     public const PHONE_PATTERN = '/^[+0-9 ()\/-]{6,40}$/';
 
+    /** Fahrzeugschein upload: allowed extensions and max size in KB (mirror in validation.ts). */
+    public const REGISTRATION_MIMES = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'pdf'];
+
+    public const REGISTRATION_MAX_KB = 10240;
+
     public function authorize(): bool
     {
         return true;
@@ -51,6 +56,8 @@ class StoreAppointmentRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:190'],
             'phone' => ['required', 'string', 'regex:'.self::PHONE_PATTERN],
             'notes' => ['nullable', 'string', 'max:1000'],
+            // Optional photo/scan of the Fahrzeugschein (multipart requests only).
+            'vehicle_registration' => ['nullable', 'file', 'mimes:'.implode(',', self::REGISTRATION_MIMES), 'max:'.self::REGISTRATION_MAX_KB],
             'privacy' => ['accepted'],
             // Honeypot: real users never see or fill this field.
             'website' => ['nullable', 'string', 'max:255'],
@@ -80,6 +87,10 @@ class StoreAppointmentRequest extends FormRequest
             'email.email' => 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
             'phone.required' => 'Bitte geben Sie Ihre Telefonnummer ein.',
             'phone.regex' => 'Bitte geben Sie eine gültige Telefonnummer ein.',
+            'vehicle_registration.file' => 'Der Fahrzeugschein konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.',
+            'vehicle_registration.uploaded' => 'Der Fahrzeugschein konnte nicht hochgeladen werden (höchstens 10 MB).',
+            'vehicle_registration.mimes' => 'Bitte laden Sie den Fahrzeugschein als Foto (JPG, PNG, HEIC) oder PDF hoch.',
+            'vehicle_registration.max' => 'Der Fahrzeugschein darf höchstens 10 MB groß sein.',
             'privacy.accepted' => 'Bitte stimmen Sie der Datenschutzerklärung zu.',
             'turnstile_token.required' => 'Bitte bestätigen Sie die Sicherheitsprüfung.',
             '*.max' => ':Attribute darf höchstens :max Zeichen lang sein.',

@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -38,6 +39,20 @@ class AppointmentNotificationMail extends Mailable
             'start' => $this->appointment->localStart()->locale('de'),
             'end' => $this->appointment->localEnd()->locale('de'),
             'cancelled' => $this->cancelled,
+            'hasRegistration' => ! $this->cancelled && $this->appointment->hasVehicleRegistration(),
         ]);
+    }
+
+    /** The uploaded Fahrzeugschein, if any (new bookings only). */
+    public function attachments(): array
+    {
+        if ($this->cancelled || ! $this->appointment->hasVehicleRegistration()) {
+            return [];
+        }
+
+        return [
+            Attachment::fromStorageDisk(Appointment::REGISTRATION_DISK, $this->appointment->vehicle_registration_path)
+                ->as($this->appointment->vehicleRegistrationFilename()),
+        ];
     }
 }

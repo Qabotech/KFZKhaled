@@ -74,6 +74,9 @@
                             <td>
                                 <strong>{{ $appointment->vehicle_plate }}</strong><br>
                                 {{ trim($appointment->vehicle_make.' '.$appointment->vehicle_model) }}
+                                @if ($appointment->vehicle_registration_path)
+                                    <br><a href="{{ route('admin.appointments.registration', $appointment) }}">Fahrzeugschein herunterladen</a>
+                                @endif
                             </td>
                             <td>
                                 {{ $appointment->services->pluck('name')->join(', ') }}

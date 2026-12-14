@@ -7,10 +7,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property CarbonImmutable $starts_at UTC
@@ -20,7 +21,12 @@ use Illuminate\Support\Collection;
 class Appointment extends Model
 {
     use HasFactory;
-    use MassPrunable;
+    use Prunable;
+
+    /** Private disk for uploaded Fahrzeugscheine (never publicly reachable). */
+    public const REGISTRATION_DISK = 'local';
+
+    public const REGISTRATION_DIR = 'fahrzeugscheine';
 
     protected $fillable = [
         'customer_name',
@@ -29,6 +35,7 @@ class Appointment extends Model
         'vehicle_plate',
         'vehicle_make',
         'vehicle_model',
+        'vehicle_registration_path',
         'notes',
         'starts_at',
         'ends_at',
@@ -38,7 +45,20 @@ class Appointment extends Model
         'cancelled_at',
     ];
 
-    protected $hidden = ['cancellation_token', 'ip_hash'];
+    protected $hidden = ['cancellation_token', 'ip_hash', 'vehicle_registration_path'];
+
+    protected static function booted(): void
+    {
+        // DSGVO: the Fahrzeugschein is only kept while it is needed. It goes when
+        // the appointment is cancelled or deleted (retention pruning).
+        static::updated(function (Appointment $appointment): void {
+            if ($appointment->status === AppointmentStatus::Cancelled) {
+                $appointment->deleteVehicleRegistration();
+            }
+        });
+
+        static::deleted(fn (Appointment $appointment) => $appointment->deleteVehicleRegistration());
+    }
 
     protected function casts(): array
     {
@@ -64,6 +84,35 @@ class Appointment extends Model
             ($this->created_at ?? now())->format('Y'),
             $this->id,
         ));
+    }
+
+    public function hasVehicleRegistration(): bool
+    {
+        return $this->vehicle_registration_path !== null
+            && Storage::disk(self::REGISTRATION_DISK)->exists($this->vehicle_registration_path);
+    }
+
+    /** Download name for the Fahrzeugschein, e.g. "Fahrzeugschein-KH-2026-000123-ESW-AB-123.pdf". */
+    public function vehicleRegistrationFilename(): string
+    {
+        $plate = preg_replace('/[^A-Z0-9ÄÖÜ]+/u', '-', $this->vehicle_plate);
+
+        return "Fahrzeugschein-{$this->reference}-{$plate}.".pathinfo((string) $this->vehicle_registration_path, PATHINFO_EXTENSION);
+    }
+
+    public function deleteVehicleRegistration(): void
+    {
+        if ($this->vehicle_registration_path === null) {
+            return;
+        }
+
+        Storage::disk(self::REGISTRATION_DISK)->delete($this->vehicle_registration_path);
+        $this->vehicle_registration_path = null;
+
+        // After delete() the row is gone; saving would insert it again.
+        if ($this->exists) {
+            $this->saveQuietly();
+        }
     }
 
     /** Start in the shop's local timezone (for display, mails, .ics). */

@@ -25,6 +25,7 @@ Route::middleware('auth:web')->group(function () {
     Route::redirect('/', '/admin/termine');
 
     Route::get('termine', [AppointmentController::class, 'index'])->name('appointments.index');
+    Route::get('termine/{appointment}/fahrzeugschein', [AppointmentController::class, 'vehicleRegistration'])->name('appointments.registration');
     Route::post('termine/{appointment}/status', [AppointmentController::class, 'updateStatus'])->name('appointments.status');
 
     Route::get('sperrzeiten', [BlockedSlotController::class, 'index'])->name('blocked-slots.index');

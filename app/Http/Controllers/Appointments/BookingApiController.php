@@ -93,6 +93,7 @@ final class BookingApiController extends Controller
             $request->serviceIds(),
             $request->localStart(),
             $request->ip(),
+            $request->file('vehicle_registration'),
         );
 
         if ($appointment === null) {

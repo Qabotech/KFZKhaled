@@ -14,6 +14,9 @@
 | Leistungen | {{ $appointment->services->pluck('name')->join(', ') }} |
 | Kennzeichen | {{ $appointment->vehicle_plate }} |
 | Fahrzeug | {{ trim($appointment->vehicle_make.' '.$appointment->vehicle_model) }} |
+@if ($hasRegistration)
+| Fahrzeugschein | im Anhang |
+@endif
 | Name | {{ $appointment->customer_name }} |
 | E-Mail | {{ $appointment->email }} |
 | Telefon | {{ $appointment->phone }} |

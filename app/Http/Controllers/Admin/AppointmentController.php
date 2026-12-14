@@ -8,8 +8,10 @@ use App\Models\Appointment;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class AppointmentController extends Controller
 {
@@ -66,6 +68,18 @@ final class AppointmentController extends Controller
             'statuses' => AppointmentStatus::cases(),
             'transitions' => self::TRANSITIONS,
         ]);
+    }
+
+    /** The customer's uploaded Fahrzeugschein (private disk, admins only). */
+    public function vehicleRegistration(Appointment $appointment): StreamedResponse
+    {
+        abort_unless($appointment->hasVehicleRegistration(), 404);
+
+        return Storage::disk(Appointment::REGISTRATION_DISK)->download(
+            $appointment->vehicle_registration_path,
+            $appointment->vehicleRegistrationFilename(),
+            ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'],
+        );
     }
 
     public function updateStatus(Request $request, Appointment $appointment): RedirectResponse
