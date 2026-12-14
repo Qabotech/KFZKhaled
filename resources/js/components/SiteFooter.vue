@@ -10,7 +10,7 @@ const navigationLinks = [
     { to: '/#home', label: 'Home' },
     { to: '/#services', label: 'Leistungen' },
     { to: '/ueber-uns', label: 'Über uns' },
-    { to: '/#contact', label: 'Kontakt' },
+    { to: '/kontakt', label: 'Kontakt' },
 ] as const;
 
 const resourceLinks = [

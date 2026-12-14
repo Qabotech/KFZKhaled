@@ -1,0 +1,181 @@
+/*
+ * Kontakt page (/kontakt). Scoped to .contact-page like about-page.css;
+ * the form reuses the global booking form classes (.booking-field,
+ * .booking-input, .booking-error …) from booking.css.
+ */
+
+:root:has(.contact-page) {
+    --font-family: var(--font-body);
+    /* Same error colour as the booking pages (≥ 7:1 on --color-bg). */
+    --booking-error: #F2A39B;
+}
+
+.contact-page.content {
+    display: block;
+    min-height: 80vh;
+    padding: calc(var(--spacing-xxl) + 3rem) 0 var(--spacing-xxl);
+    background: var(--surface-gradient), var(--color-bg);
+}
+
+.contact-page__container {
+    max-width: 68rem;
+}
+
+.contact-page__eyebrow {
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+.contact-page__title,
+.contact-page__section-title,
+.contact-card__title {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+}
+
+.contact-page__title {
+    font-size: var(--fs-5);
+    margin: 0.25rem 0 var(--spacing-sm);
+}
+
+.contact-page__lead {
+    font-size: var(--fs-1);
+    color: var(--color-text);
+    max-width: 42rem;
+}
+
+/* ---- Quick contact cards ---- */
+.contact-page__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--spacing-sm);
+    margin: var(--spacing-lg) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contact-card {
+    padding: var(--spacing-md);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.contact-card > i {
+    font-size: 1.5rem;
+    color: var(--color-accent);
+}
+
+.contact-card__title {
+    font-size: var(--fs-1);
+    margin: var(--spacing-xs) 0 0.25rem;
+}
+
+.contact-card a,
+.contact-page__panel a:not(.btn) {
+    color: var(--color-accent);
+}
+
+.contact-card address {
+    font-style: normal;
+}
+
+/* ---- Form + side column ---- */
+.contact-page__grid {
+    display: grid;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-xl);
+}
+
+@media (min-width: 900px) {
+    .contact-page__grid {
+        grid-template-columns: 3fr 2fr;
+        align-items: start;
+    }
+}
+
+.contact-page__panel {
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+}
+
+.contact-page__section-title {
+    font-size: var(--fs-3);
+    margin-bottom: var(--spacing-xs);
+}
+
+.contact-form__row {
+    display: grid;
+    gap: 0 var(--spacing-sm);
+}
+
+@media (min-width: 600px) {
+    .contact-form__row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.contact-form__submit {
+    margin-top: var(--spacing-md);
+}
+
+.contact-form .booking-hint {
+    margin-top: var(--spacing-xs);
+}
+
+.contact-page__success {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: flex-start;
+    margin-top: var(--spacing-sm);
+    padding: var(--spacing-md);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-accent);
+    border-radius: var(--border-radius-lg);
+}
+
+.contact-page__success .fas {
+    font-size: 1.5rem;
+    color: var(--color-accent);
+}
+
+.contact-page__side {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+
+.contact-page__hours {
+    margin: 0 0 var(--spacing-md);
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-muted);
+}
+
+.contact-page__hours li + li {
+    margin-top: 0.25rem;
+}
+
+.contact-page__map {
+    height: 20rem;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+}
+
+.contact-page .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

@@ -16,3 +16,6 @@
 
 /* "Über uns" page (/ueber-uns): scoped to .about-page. */
 @import './components/about-page.css';
+
+/* Kontakt page (/kontakt): scoped to .contact-page. */
+@import './components/contact-page.css';

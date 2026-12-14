@@ -8,7 +8,7 @@ const links = [
     { to: '/', label: 'Home' },
     { to: '/#services', label: 'Leistungen' },
     { to: '/ueber-uns', label: 'Über uns' },
-    { to: '/#contact', label: 'Kontakt' },
+    { to: '/kontakt', label: 'Kontakt' },
     { to: '/impressum', label: 'Impressum' },
     { to: '/datenschutz', label: 'Datenschutz' },
     { to: '/agb', label: 'AGB' },

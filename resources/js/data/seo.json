@@ -31,6 +31,11 @@
             "ogTitle": "Über uns - Kfz Meisterbetrieb Khaled",
             "ogDescription": "Vom Flüchtling zum Kfz-Meister: Khaled und sein Meisterbetrieb in Waldkappel."
         },
+        "kontakt": {
+            "path": "/kontakt",
+            "title": "Kontakt - Kfz Meisterbetrieb Khaled",
+            "description": "Kontakt zum Kfz Meisterbetrieb Khaled in Waldkappel: Adresse, Telefon, E-Mail, WhatsApp, Öffnungszeiten und Kontaktformular."
+        },
         "termin": {
             "path": "/termin",
             "title": "Termin vereinbaren - Kfz Meisterbetrieb Khaled",

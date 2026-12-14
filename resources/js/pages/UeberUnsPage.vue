@@ -68,7 +68,7 @@ function formatDate(iso: string): string {
                 <p>{{ business.address.street }}, {{ business.address.zipCity }} · Tel. <a :href="`tel:${business.phone.replace(/\s/g, '')}`">{{ business.phone }}</a></p>
                 <div class="about-page__actions">
                     <RouterLink to="/termin" class="btn btn-primary">Termin vereinbaren</RouterLink>
-                    <RouterLink to="/#contact" class="btn btn-outline">Kontakt</RouterLink>
+                    <RouterLink to="/kontakt" class="btn btn-outline">Kontakt</RouterLink>
                 </div>
             </section>
         </div>

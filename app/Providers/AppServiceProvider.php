@@ -82,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
             'customer-login' => 5,
             'customer-register' => 5,
             'customer-mail' => 6,        // verify link, resend, password reset
+            'contact' => 3,              // POST /api/contact (Kontakt page form)
         ];
 
         foreach ($limits as $name => $perMinute) {

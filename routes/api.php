@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Appointments\BookingApiController;
 use App\Http\Controllers\Appointments\CancelAppointmentController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OpeningHoursController;
 use App\Http\Controllers\PopupController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,14 @@ Route::prefix('appointments')->name('appointments.')->group(function () {
         ->middleware('throttle:appointments-store')
         ->name('store');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Kontakt page form (e-mailed to the shop, not stored)
+|--------------------------------------------------------------------------
+*/
+
+Route::post('contact', ContactController::class)->middleware('throttle:contact')->name('contact');
 
 /*
 |--------------------------------------------------------------------------

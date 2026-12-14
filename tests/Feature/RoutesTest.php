@@ -26,6 +26,7 @@ class RoutesTest extends TestCase
             'datenschutz' => ['/datenschutz', 'Datenschutz - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/datenschutz'],
             'agb' => ['/agb', 'AGB - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/agb'],
             'ueber uns' => ['/ueber-uns', 'Über uns - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/ueber-uns'],
+            'kontakt' => ['/kontakt', 'Kontakt - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/kontakt'],
         ];
     }
 
@@ -97,6 +98,7 @@ class RoutesTest extends TestCase
             'datenschutz' => ['/datenschutz'],
             'agb' => ['/agb'],
             'ueber uns' => ['/ueber-uns'],
+            'kontakt' => ['/kontakt'],
             'konto' => ['/konto'],
             'konto anmelden' => ['/konto/anmelden'],
             'konto registrieren' => ['/konto/registrieren'],
