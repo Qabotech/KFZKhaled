@@ -16,7 +16,7 @@ export const business = {
     /** Workshop landline. */
     landline: '05658 9239324',
     email: 'info@kfzmeisterkhaled.de',
-    vatId: 'Folgt',
+    vatId: 'DE456935055',
     /**
      * Fallback only: the homepage loads the current hours (edited in
      * /admin/oeffnungszeiten) from GET /api/opening-hours, see

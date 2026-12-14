@@ -18,7 +18,7 @@ import { business } from '../data/business';
             <p>Telefon: {{ business.landline }}<br> Mobil: {{ business.phone }}<br> E-Mail: {{ business.email }}</p>
 
             <h2>Umsatzsteuer-ID</h2>
-            <p>USt.-ID Nr.: {{ business.vatId }}</p>
+            <p>USt-IdNr.: {{ business.vatId }}</p>
 
             <h2>Verantwortlich für den Inhalt</h2>
             <p>{{ business.owner }}</p>
