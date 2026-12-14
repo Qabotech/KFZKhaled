@@ -13,7 +13,7 @@ import type { PageKey } from './seo';
  */
 // Booking pages also use the self-hosted fonts: no Google request on that
 // flow (DSGVO). Keep in sync with SELF_HOSTED_FONT_PAGES in app.blade.php.
-const PILOT_PAGES: readonly PageKey[] = ['home', 'termin', 'terminStornieren'];
+const PILOT_PAGES: readonly PageKey[] = ['home', 'termin', 'terminStornieren', 'ueberUns'];
 const LINK_ID = 'legacy-google-fonts';
 const HREF = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap';
 

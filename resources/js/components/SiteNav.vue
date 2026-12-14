@@ -7,7 +7,7 @@ import { useSamePageLink } from '../composables/useSamePageLink';
 const links = [
     { to: '/', label: 'Home' },
     { to: '/#services', label: 'Leistungen' },
-    { to: '/#about', label: 'Über uns' },
+    { to: '/ueber-uns', label: 'Über uns' },
     { to: '/#contact', label: 'Kontakt' },
     { to: '/impressum', label: 'Impressum' },
     { to: '/datenschutz', label: 'Datenschutz' },

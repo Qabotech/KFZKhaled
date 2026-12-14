@@ -24,6 +24,13 @@
             "title": "AGB - Kfz Meisterbetrieb Khaled",
             "description": "Allgemeine Geschäftsbedingungen des Kfz Meisterbetriebs Khaled in Waldkappel."
         },
+        "ueberUns": {
+            "path": "/ueber-uns",
+            "title": "Über uns - Kfz Meisterbetrieb Khaled",
+            "description": "Kfz-Meister Khaled und sein Meisterbetrieb in Waldkappel: 1 Jahr Garantie auf Reparaturen, Beratung auf Deutsch und Arabisch. Mit Presseberichten.",
+            "ogTitle": "Über uns - Kfz Meisterbetrieb Khaled",
+            "ogDescription": "Vom Flüchtling zum Kfz-Meister: Khaled und sein Meisterbetrieb in Waldkappel."
+        },
         "termin": {
             "path": "/termin",
             "title": "Termin vereinbaren - Kfz Meisterbetrieb Khaled",

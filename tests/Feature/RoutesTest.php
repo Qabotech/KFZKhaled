@@ -25,6 +25,7 @@ class RoutesTest extends TestCase
             'impressum' => ['/impressum', 'Impressum - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/impressum'],
             'datenschutz' => ['/datenschutz', 'Datenschutz - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/datenschutz'],
             'agb' => ['/agb', 'AGB - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/agb'],
+            'ueber uns' => ['/ueber-uns', 'Über uns - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/ueber-uns'],
         ];
     }
 
@@ -95,6 +96,7 @@ class RoutesTest extends TestCase
             'impressum' => ['/impressum'],
             'datenschutz' => ['/datenschutz'],
             'agb' => ['/agb'],
+            'ueber uns' => ['/ueber-uns'],
             'konto' => ['/konto'],
             'konto anmelden' => ['/konto/anmelden'],
             'konto registrieren' => ['/konto/registrieren'],
@@ -118,6 +120,11 @@ class RoutesTest extends TestCase
     public function test_home_does_not_load_google_fonts(): void
     {
         $this->get('/')->assertDontSee('fonts.googleapis.com', false)->assertDontSee('fonts.gstatic.com', false);
+    }
+
+    public function test_about_page_does_not_load_google_fonts(): void
+    {
+        $this->get('/ueber-uns')->assertOk()->assertDontSee('fonts.googleapis.com', false);
     }
 
     public function test_non_pilot_pages_keep_legacy_google_fonts(): void

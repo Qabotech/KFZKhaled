@@ -9,7 +9,7 @@ import { openConsentSettings } from '../consent/consentManager';
 const navigationLinks = [
     { to: '/#home', label: 'Home' },
     { to: '/#services', label: 'Leistungen' },
-    { to: '/#about', label: 'Über uns' },
+    { to: '/ueber-uns', label: 'Über uns' },
     { to: '/#contact', label: 'Kontakt' },
 ] as const;
 

@@ -13,3 +13,6 @@
 @import './components/booking.css';
 @import './components/account.css';
 @import './components/popup.css';
+
+/* "Über uns" page (/ueber-uns): scoped to .about-page. */
+@import './components/about-page.css';

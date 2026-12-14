@@ -21,6 +21,7 @@ export const router = createRouter({
         { path: '/impressum', name: 'impressum', component: ImpressumPage, meta: { page: 'impressum' } },
         { path: '/datenschutz', name: 'datenschutz', component: DatenschutzPage, meta: { page: 'datenschutz' } },
         { path: '/agb', name: 'agb', component: AgbPage, meta: { page: 'agb' } },
+        { path: '/ueber-uns', name: 'ueberUns', component: () => import('./pages/UeberUnsPage.vue'), meta: { page: 'ueberUns' } },
         // Lazy-loaded so the booking code is not part of the home bundle.
         { path: '/termin', name: 'termin', component: () => import('./pages/BookingPage.vue'), meta: { page: 'termin' } },
         {

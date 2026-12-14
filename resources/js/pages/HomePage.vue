@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
-import { business, openWhatsApp, whatsapp } from '../data/business';
+import { business, whatsapp } from '../data/business';
 import { useFadeInOnScroll } from '../composables/useFadeInOnScroll';
 import { useParallax } from '../composables/useParallax';
 import ConsentGate from '../components/ConsentGate.vue';
@@ -78,8 +78,7 @@ onUnmounted(() => clearTimeout(heroTimer));
                         Ich spreche Deutsch und Arabisch, um Sie klar und verständlich zu beraten, ganz ohne Missverständnisse. Ob kleine Reparatur oder große Instandsetzung – bei mir ist Ihr Fahrzeug in den besten Händen. Überzeugen Sie sich selbst von meinem erstklassigen
                         Service!
                     </p>
-                    <button class="btn btn-outline more-btn" @click="openWhatsApp(whatsapp.moreInfo)">Mehr
-                            erfahren</button>
+                    <RouterLink to="/ueber-uns" class="btn btn-outline more-btn">Mehr erfahren</RouterLink>
                 </div>
             </div>
         </div>
