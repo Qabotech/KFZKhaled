@@ -24,6 +24,11 @@ return [
     'phone' => '0176 23393002',
     'email' => 'info@kfzmeisterkhaled.de',
 
+    // "Jetzt bei Google bewerten" button in the thank-you mail (admin → Erledigt).
+    // Listing link from the Maps embed; a direct g.page/r/…/review link from
+    // Google Business Profile can be set via SHOP_GOOGLE_REVIEW_URL.
+    'google_review_url' => env('SHOP_GOOGLE_REVIEW_URL', 'https://www.google.com/maps?cid=9482941280537664894'),
+
     // Receives the "new booking" / "booking cancelled" notifications.
     'notification_email' => env('SHOP_NOTIFICATION_EMAIL', 'info@kfzmeisterkhaled.de'),
 

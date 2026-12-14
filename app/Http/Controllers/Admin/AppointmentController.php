@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AppointmentStatus;
 use App\Http\Controllers\Controller;
+use App\Mail\AppointmentThankYouMail;
 use App\Models\Appointment;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -119,6 +121,9 @@ final class AppointmentController extends Controller
 
         $data = $request->validate([
             'status' => ['required', Rule::in($allowed)],
+            // "Erledigt" form: thank-you mail to the customer, optionally with review request.
+            'thank_you' => ['sometimes', 'boolean'],
+            'review' => ['sometimes', 'boolean'],
         ], [
             'status.in' => 'Dieser Statuswechsel ist nicht möglich.',
             'status.required' => 'Dieser Statuswechsel ist nicht möglich.',
@@ -130,6 +135,33 @@ final class AppointmentController extends Controller
             'cancelled_at' => $status === AppointmentStatus::Cancelled ? CarbonImmutable::now() : $appointment->cancelled_at,
         ]);
 
-        return back()->with('status', "Termin {$appointment->reference}: {$status->label()}.");
+        $message = "Termin {$appointment->reference}: {$status->label()}.";
+
+        if ($status === AppointmentStatus::Completed && $request->boolean('thank_you')) {
+            $message .= ' '.$this->sendThankYou($appointment, $request->boolean('review'));
+        }
+
+        return back()->with('status', $message);
+    }
+
+    /**
+     * Thank-you mail after "Erledigt". Sent only from this admin action (the
+     * nightly appointments:complete-past job sends nothing) and only once, as
+     * "completed" is a final status. A mail failure never blocks the status.
+     */
+    private function sendThankYou(Appointment $appointment, bool $askForReview): string
+    {
+        try {
+            Mail::to($appointment->email, $appointment->customer_name)
+                ->send(new AppointmentThankYouMail($appointment->loadMissing('services'), $askForReview));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return 'Die Dankes-Mail konnte nicht gesendet werden.';
+        }
+
+        return $askForReview
+            ? "Dankes-Mail mit Bewertungsbitte an {$appointment->email} gesendet."
+            : "Dankes-Mail an {$appointment->email} gesendet.";
     }
 }

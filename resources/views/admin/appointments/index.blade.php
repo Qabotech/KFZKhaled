@@ -105,6 +105,13 @@
                                             @if ($to === 'cancelled') onsubmit="return confirm('Termin {{ $appointment->reference }} wirklich stornieren?')" @endif>
                                             @csrf
                                             <input type="hidden" name="status" value="{{ $to }}">
+                                            @if ($to === 'completed')
+                                                {{-- Thank-you mail to the customer; review request only with consent in mind (UWG), so per booking. --}}
+                                                <input type="hidden" name="thank_you" value="0">
+                                                <input type="hidden" name="review" value="0">
+                                                <label class="admin-check"><input type="checkbox" name="thank_you" value="1" checked> Dankes-Mail</label>
+                                                <label class="admin-check"><input type="checkbox" name="review" value="1" checked> mit Google-Bewertungsbitte</label>
+                                            @endif
                                             <button type="submit" @class(['admin-button', 'admin-button--small', 'admin-button--primary' => $to === 'confirmed', 'admin-button--danger' => $to === 'cancelled'])>
                                                 {{ $actionLabels[$to] }}
                                             </button>
