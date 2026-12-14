@@ -1,4 +1,25 @@
 /* Global styles. style.css is the legacy stylesheet, unchanged. No Tailwind. */
+
+/*
+ * Self-hosted fonts (DSGVO: no request to Google or a CDN before consent).
+ * Inter replaces the former Google Fonts link (legacy pages: Impressum,
+ * Datenschutz, AGB, Konto); Font Awesome replaces the cdnjs stylesheet.
+ * Vite bundles the font files into public/build/assets.
+ */
+@import '@fontsource/inter/latin-300.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-ext-300.css';
+@import '@fontsource/inter/latin-ext-400.css';
+@import '@fontsource/inter/latin-ext-500.css';
+@import '@fontsource/inter/latin-ext-600.css';
+@import '@fontsource/inter/latin-ext-700.css';
+@import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+@import '@fortawesome/fontawesome-free/css/solid.min.css';
+@import '@fortawesome/fontawesome-free/css/brands.min.css';
+
 @import './style.css';
 @import './loader.css';
 @import './compat.css';

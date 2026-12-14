@@ -22,17 +22,8 @@
     @endif
     <meta property="og:type" content="website">
 
-    @if (! in_array($page, ['home', 'termin', 'terminStornieren', 'ueberUns', 'kontakt', 'leistungen'], true))
-        {{-- Legacy Inter from Google Fonts for pages not yet migrated to the self-hosted
-             fonts. The pilot (home) and the booking pages (DSGVO: no third parties on that
-             flow) use self-hosted fonts and make no Google request. Keep the list in sync
-             with PILOT_PAGES in resources/js/legacyFonts.ts, which adds this link on
-             client-side navigation to other pages. --}}
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link id="legacy-google-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    @endif
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    {{-- All fonts (Inter, Font Awesome, display fonts) are self-hosted via resources/css/app.css:
+         no request to Google Fonts or a CDN (DSGVO). --}}
 
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
 

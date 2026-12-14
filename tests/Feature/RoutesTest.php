@@ -132,10 +132,13 @@ class RoutesTest extends TestCase
         $this->get('/ueber-uns')->assertOk()->assertDontSee('fonts.googleapis.com', false);
     }
 
-    public function test_non_pilot_pages_keep_legacy_google_fonts(): void
+    public function test_no_page_loads_fonts_or_styles_from_third_parties(): void
     {
-        foreach (['/impressum', '/datenschutz', '/agb'] as $uri) {
-            $this->get($uri)->assertSee('id="legacy-google-fonts"', false);
+        foreach (['/', '/leistungen', '/kontakt', '/ueber-uns', '/termin', '/impressum', '/datenschutz', '/agb', '/konto/anmelden', '/does-not-exist'] as $uri) {
+            $this->get($uri)
+                ->assertDontSee('fonts.googleapis.com', false)
+                ->assertDontSee('fonts.gstatic.com', false)
+                ->assertDontSee('cdnjs.cloudflare.com', false);
         }
     }
 

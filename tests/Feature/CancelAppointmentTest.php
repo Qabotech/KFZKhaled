@@ -59,8 +59,8 @@ class CancelAppointmentTest extends TestCase
             $this->get($uri)->assertOk()->assertDontSee('fonts.googleapis.com', false);
         }
 
-        // Pages not yet migrated keep their legacy font.
-        $this->get('/impressum')->assertSee('fonts.googleapis.com', false);
+        // Since all fonts are self-hosted, no page makes a Google request.
+        $this->get('/impressum')->assertDontSee('fonts.googleapis.com', false);
     }
 
     public function test_public_pages_still_set_no_cookies(): void
