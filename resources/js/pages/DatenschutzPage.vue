@@ -15,6 +15,7 @@ import { business } from '../data/business';
 
             <h2>2. Erhebung und Verarbeitung von personenbezogenen Daten</h2>
             <p>Personenbezogene Daten werden nur dann erhoben, wenn Sie uns diese freiwillig mitteilen, z. B. durch das Ausfüllen von Formularen oder die Buchung eines Termins. Diese Daten werden ausschließlich zur Bearbeitung Ihrer Anfrage verwendet.</p>
+            <p>Bei der Online-Terminbuchung können Sie freiwillig ein Foto oder einen Scan Ihres Fahrzeugscheins (Zulassungsbescheinigung Teil I) hochladen. Wir verwenden ihn nur zur Vorbereitung Ihres Termins, z. B. um passende Teile zu bestellen. Die Datei wird nicht öffentlich gespeichert, nur an unsere Werkstatt-E-Mail-Adresse übermittelt und gelöscht, sobald Sie den Termin stornieren oder der Termin nach Ablauf der Aufbewahrungsfrist gelöscht wird. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
 
             <h2>3. Kundenkonto</h2>
             <p>Sie können freiwillig ein Kundenkonto anlegen, um Ihre gebuchten Termine einzusehen. Dafür speichern wir Ihren Namen, Ihre E-Mail-Adresse, optional Ihre Telefonnummer sowie Ihr Passwort in verschlüsselter Form (Hash). Im Konto zeigen wir die Termine an, die mit Ihrer E-Mail-Adresse gebucht wurden – erst nachdem Sie die Adresse über den Link in unserer E-Mail bestätigt haben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
