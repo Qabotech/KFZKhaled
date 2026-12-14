@@ -122,7 +122,7 @@ onUnmounted(() => clearTimeout(heroTimer));
                     </ul>
                 </div>
                 <div class="why-choose-image">
-                    <img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Kfz Werkstatt" loading="lazy">
+                    <img src="/media/home/whyus.jpg" alt="Kfz-Mechaniker mit Schraubenschlüssel an einem zerlegten Motor in der Werkstatt" loading="lazy">
                 </div>
             </div>
         </div>
