@@ -1,0 +1,45 @@
+/*
+ * Mobile menu (≤ 768 px), components/SiteNav.vue. Overrides the legacy
+ * slide-in menu in style.css, compat.css and restyle/home.css:
+ * - opens instantly (no slide), with an opaque background from the nav's
+ *   bottom edge to the bottom of the screen, so nothing shows through;
+ * - the page behind it does not scroll (html.nav-open);
+ * - the toggle is a plain bars / X icon.
+ */
+
+.nav-toggle i {
+    width: 1.75rem;
+    font-size: 1.6rem;
+    line-height: 1;
+    text-align: center;
+    color: var(--color-accent, var(--primary-color));
+}
+
+@media (max-width: 768px) {
+    html.nav-open,
+    html.nav-open body {
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
+    .nav-menu,
+    :root:has(#home.hero) .nav-menu {
+        top: var(--nav-menu-top, 80px);
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        display: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: var(--spacing-xl);
+        background: var(--color-bg, var(--bg-primary));
+        transition: none;
+        z-index: 1100;
+    }
+
+    .nav-menu.active,
+    :root:has(#home.hero) .nav-menu.active {
+        display: flex;
+    }
+}

@@ -660,6 +660,9 @@ body {
     .nav-toggle {
         display: flex;
     }
+    .hero-bg {
+        background-position: unset;
+    }
     .nav .btn {
         display: none;
     }

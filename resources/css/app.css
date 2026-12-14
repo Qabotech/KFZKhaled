@@ -22,3 +22,6 @@
 
 /* Leistungen page (/leistungen): scoped to .services-page. */
 @import './components/services-page.css';
+
+/* Mobile menu: opaque overlay, scroll lock, bars/X icon (SiteNav.vue). */
+@import './components/mobile-nav.css';
