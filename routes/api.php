@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Appointments\BookingApiController;
 use App\Http\Controllers\Appointments\CancelAppointmentController;
+use App\Http\Controllers\OpeningHoursController;
 use App\Http\Controllers\PopupController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,14 @@ Route::prefix('appointments')->name('appointments.')->group(function () {
         ->middleware('throttle:appointments-store')
         ->name('store');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Opening hours (homepage; edited in /admin/oeffnungszeiten)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('opening-hours', OpeningHoursController::class)->name('opening-hours');
 
 /*
 |--------------------------------------------------------------------------

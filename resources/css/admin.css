@@ -475,3 +475,28 @@ a.admin-button--primary:hover  {
     height: calc(100vh - 9rem);
     border: 0;
 }
+
+/* ---- Öffnungszeiten (/admin/oeffnungszeiten) ---- */
+.admin-hours .admin-table-wrap {
+    margin-bottom: 1rem;
+}
+
+.admin-hours__table th[scope='row'] {
+    text-align: left;
+    white-space: nowrap;
+}
+
+.admin-hours__range {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* Closed day: the times are ignored when saving, so dim them. */
+.admin-hours__row:has(input[type='checkbox']:checked) .admin-hours__range {
+    opacity: 0.35;
+}
+
+.admin-hours__reset {
+    margin-top: 1rem;
+}

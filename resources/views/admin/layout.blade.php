@@ -18,6 +18,7 @@
                 @if (Route::has('admin.blocked-slots.index'))
                     <a href="{{ route('admin.blocked-slots.index') }}" @class(['is-active' => request()->routeIs('admin.blocked-slots.*')])>Sperrzeiten</a>
                 @endif
+                <a href="{{ route('admin.opening-hours.edit') }}" @class(['is-active' => request()->routeIs('admin.opening-hours.*')])>Öffnungszeiten</a>
                 @if (Route::has('admin.services.index'))
                     <a href="{{ route('admin.services.index') }}" @class(['is-active' => request()->routeIs('admin.services.*')])>Leistungen</a>
                 @endif

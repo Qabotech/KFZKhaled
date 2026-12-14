@@ -14,6 +14,11 @@ export const business = {
     phone: '0176 23393002',
     email: 'info@kfzmeisterkhaled.de',
     vatId: 'Folgt',
+    /**
+     * Fallback only: the homepage loads the current hours (edited in
+     * /admin/oeffnungszeiten) from GET /api/opening-hours, see
+     * composables/useOpeningHours.ts.
+     */
     openingHours: [
         'Montag - Donnerstag: 09:00 – 19:00',
         'Freitag: 09:00 – 12:30 , 15:00-19:00',

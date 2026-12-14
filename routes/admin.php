@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BlockedSlotController;
+use App\Http\Controllers\Admin\OpeningHoursController;
 use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\ServiceController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,10 @@ Route::middleware('auth:web')->group(function () {
     Route::get('sperrzeiten', [BlockedSlotController::class, 'index'])->name('blocked-slots.index');
     Route::post('sperrzeiten', [BlockedSlotController::class, 'store'])->name('blocked-slots.store');
     Route::delete('sperrzeiten/{blockedSlot}', [BlockedSlotController::class, 'destroy'])->name('blocked-slots.destroy');
+
+    Route::get('oeffnungszeiten', [OpeningHoursController::class, 'edit'])->name('opening-hours.edit');
+    Route::put('oeffnungszeiten', [OpeningHoursController::class, 'update'])->name('opening-hours.update');
+    Route::delete('oeffnungszeiten', [OpeningHoursController::class, 'reset'])->name('opening-hours.reset');
 
     Route::get('leistungen', [ServiceController::class, 'index'])->name('services.index');
     Route::post('leistungen', [ServiceController::class, 'store'])->name('services.store');

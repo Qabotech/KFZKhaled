@@ -103,6 +103,7 @@ class RoutesTest extends TestCase
             'konto passwort vergessen' => ['/konto/passwort-vergessen'],
             'konto passwort neu' => ['/konto/passwort-neu?token=abc&email=a%40b.de'],
             'popup api' => ['/api/popup'],
+            'opening hours api' => ['/api/opening-hours'],
             'redirect' => ['/index.html'],
             '404' => ['/does-not-exist'],
         ];

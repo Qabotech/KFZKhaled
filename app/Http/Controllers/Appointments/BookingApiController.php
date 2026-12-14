@@ -9,6 +9,7 @@ use App\Http\Requests\Appointments\StoreAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Services\Appointments\SlotEngine;
+use App\Services\OpeningHours\OpeningHours;
 use App\Support\AppointmentMailer;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -37,7 +38,7 @@ final class BookingApiController extends Controller
                 'phone' => $shop['phone'],
                 'email' => $shop['email'],
                 'timezone' => $shop['timezone'],
-                'openingHours' => $shop['opening_hours'],
+                'openingHours' => app(OpeningHours::class)->weekly(),
             ],
             'booking' => [
                 'slotStepMinutes' => $shop['booking']['slot_step_minutes'],

@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue';
 import { business, whatsapp } from '../data/business';
 import { useFadeInOnScroll } from '../composables/useFadeInOnScroll';
 import { useParallax } from '../composables/useParallax';
+import { useOpeningHours } from '../composables/useOpeningHours';
 import ConsentGate from '../components/ConsentGate.vue';
 import CookieConsent from '../components/CookieConsent.vue';
 import SitePopup from '../components/SitePopup.vue';
@@ -30,6 +31,7 @@ const heroContentAnimated = ref(false);
 
 useFadeInOnScroll(servicesGrid, '.service-card');
 useParallax(heroBg, 0.5);
+const openingHours = useOpeningHours();
 
 // Hero entrance animation 500 ms after mount (legacy/script.js).
 let heroTimer: ReturnType<typeof setTimeout> | undefined;
@@ -154,7 +156,7 @@ onUnmounted(() => clearTimeout(heroTimer));
                     <div class="contact-item">
                         <h3>Öffnungszeiten</h3>
                         <p>
-                            <template v-for="(line, index) in business.openingHours" :key="line">
+                            <template v-for="(line, index) in openingHours" :key="line">
                                 <br v-if="index > 0">{{ line }}
                             </template>
                         </p>
