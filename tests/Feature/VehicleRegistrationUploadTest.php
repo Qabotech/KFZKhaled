@@ -157,10 +157,12 @@ class VehicleRegistrationUploadTest extends TestCase
 
         $pdf = Appointment::factory()->at('2027-03-19 10:00')->create(['vehicle_registration_path' => 'fahrzeugscheine/x.pdf']);
         Storage::disk(Appointment::REGISTRATION_DISK)->put('fahrzeugscheine/x.pdf', '%PDF-1.4');
+        // PDFs must not be sandboxed (the browser's PDF viewer would break);
+        // only the global anti-framing policy applies.
         $this->get("/admin/termine/{$pdf->id}/fahrzeugschein/ansehen")
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertHeaderMissing('Content-Security-Policy');
+            ->assertHeader('Content-Security-Policy', "frame-ancestors 'self'");
     }
 
     public function test_heic_is_download_only(): void

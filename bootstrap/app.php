@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
@@ -35,6 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Security headers on every response (pages, API, admin, downloads).
+        $middleware->append(SecurityHeaders::class);
+
         // DSGVO/TTDSG: public pages keep no server-side state, so a session
         // cookie and an XSRF-TOKEN cookie are not strictly necessary there.
         // Without these the site sets no cookies at all before consent. Only
