@@ -63,5 +63,15 @@ Super freundlicher Service, schnelle und unkomplizierte Abwicklung und tolle Arb
     },
 ];
 
+/**
+ * Overall rating shown on Google Maps (badge above the reviews). Keep it in
+ * sync with Google: showing a better rating than the real one is misleading
+ * advertising. `count`: number of reviews on Google, or null to hide it.
+ */
+export const googleRating: { average: number; count: number | null } = {
+    average: 5.0,
+    count: null,
+};
+
 /** "Alle Bewertungen auf Google" – the listing on Google Maps. */
 export const reviewsUrl = 'https://www.google.com/maps?cid=9482941280537664894';

@@ -5,7 +5,7 @@ import { useFadeInOnScroll } from '../composables/useFadeInOnScroll';
 import { useParallax } from '../composables/useParallax';
 import { useOpeningHours } from '../composables/useOpeningHours';
 import { services } from '../data/services';
-import { reviews, reviewsUrl } from '../data/reviews';
+import { googleRating, reviews, reviewsUrl } from '../data/reviews';
 import ConsentGate from '../components/ConsentGate.vue';
 import CookieConsent from '../components/CookieConsent.vue';
 import SitePopup from '../components/SitePopup.vue';
@@ -137,6 +137,16 @@ function toggleReview(index: number): void {
             <div class="section-header">
                 <h2 id="reviews-title" class="section-title">Das sagen unsere Kunden</h2>
                 <p class="section-description">Ausgewählte Bewertungen unserer Kunden auf Google</p>
+                <a :href="reviewsUrl" target="_blank" rel="noopener" class="rating-badge">
+                    <span class="rating-badge__value">{{ googleRating.average.toFixed(1).replace('.', ',') }}</span>
+                    <span class="rating-badge__stars" role="img" :aria-label="`${googleRating.average.toFixed(1).replace('.', ',')} von 5 Sternen`">
+                        <i v-for="n in 5" :key="n" class="fa-solid fa-star" aria-hidden="true"></i>
+                    </span>
+                    <span class="rating-badge__label">
+                        <i class="fa-brands fa-google" aria-hidden="true"></i>
+                        Gesamtbewertung auf Google<template v-if="googleRating.count"> · {{ googleRating.count }} Bewertungen</template>
+                    </span>
+                </a>
             </div>
             <div class="reviews-grid">
                 <figure v-for="(review, index) in reviews" :key="review.author" class="review-card">
