@@ -5,6 +5,7 @@ import { useFadeInOnScroll } from '../composables/useFadeInOnScroll';
 import { useParallax } from '../composables/useParallax';
 import { useOpeningHours } from '../composables/useOpeningHours';
 import { services } from '../data/services';
+import { reviews, reviewsUrl } from '../data/reviews';
 import ConsentGate from '../components/ConsentGate.vue';
 import CookieConsent from '../components/CookieConsent.vue';
 import SitePopup from '../components/SitePopup.vue';
@@ -117,6 +118,41 @@ onUnmounted(() => clearTimeout(heroTimer));
                     <img src="/media/home/whyus.jpg" alt="Kfz-Mechaniker mit Schraubenschlüssel an einem zerlegten Motor in der Werkstatt" loading="lazy">
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- Customer reviews (Google), hidden while resources/js/data/reviews.ts is empty -->
+    <section v-if="reviews.length" class="reviews" id="reviews" aria-labelledby="reviews-title">
+        <div class="container">
+            <div class="section-header">
+                <h2 id="reviews-title" class="section-title">Das sagen unsere Kunden</h2>
+                <p class="section-description">Ausgewählte Bewertungen unserer Kunden auf Google</p>
+            </div>
+            <div class="reviews-grid">
+                <figure v-for="review in reviews" :key="review.author + review.text.slice(0, 20)" class="review-card">
+                    <div class="review-stars" role="img" :aria-label="`${review.rating} von 5 Sternen`">
+                        <i v-for="n in 5" :key="n" class="fa-solid fa-star" :class="{ 'is-empty': n > review.rating }" aria-hidden="true"></i>
+                    </div>
+                    <blockquote class="review-text">
+                        <p>{{ review.text }}</p>
+                    </blockquote>
+                    <figcaption class="review-author">
+                        <span class="review-name">{{ review.author }}</span>
+                        <span class="review-meta">
+                            <i class="fa-brands fa-google" aria-hidden="true"></i>
+                            Google<template v-if="review.date"> · {{ review.date }}</template>
+                        </span>
+                        <a v-if="review.url" :href="review.url" target="_blank" rel="noopener" class="review-link">Auf Google ansehen</a>
+                    </figcaption>
+                </figure>
+            </div>
+            <div class="reviews-cta">
+                <a :href="reviewsUrl" target="_blank" rel="noopener" class="btn btn-outline">Alle Bewertungen auf Google</a>
+            </div>
+            <p class="reviews-note">
+                Auszug aus unseren Google-Bewertungen, ausgewählt nach Ausführlichkeit und unverändert übernommen.
+                Die Bewertungen werden von Google veröffentlicht; wir prüfen nicht, ob die Verfasser unsere Leistungen in Anspruch genommen haben.
+            </p>
         </div>
     </section>
 
