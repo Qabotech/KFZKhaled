@@ -31,6 +31,16 @@ onMounted(() => {
     }, 500);
 });
 onUnmounted(() => clearTimeout(heroTimer));
+
+// Reviews longer than this start collapsed with a "Weiterlesen" button.
+const REVIEW_PREVIEW_CHARS = 420;
+const expandedReviews = ref(new Set<number>());
+const isLongReview = (text: string): boolean => text.length > REVIEW_PREVIEW_CHARS;
+function toggleReview(index: number): void {
+    const next = new Set(expandedReviews.value);
+    if (!next.delete(index)) next.add(index);
+    expandedReviews.value = next;
+}
 </script>
 
 <template>
@@ -129,13 +139,23 @@ onUnmounted(() => clearTimeout(heroTimer));
                 <p class="section-description">Ausgewählte Bewertungen unserer Kunden auf Google</p>
             </div>
             <div class="reviews-grid">
-                <figure v-for="review in reviews" :key="review.author + review.text.slice(0, 20)" class="review-card">
+                <figure v-for="(review, index) in reviews" :key="review.author" class="review-card">
                     <div class="review-stars" role="img" :aria-label="`${review.rating} von 5 Sternen`">
                         <i v-for="n in 5" :key="n" class="fa-solid fa-star" :class="{ 'is-empty': n > review.rating }" aria-hidden="true"></i>
                     </div>
-                    <blockquote class="review-text">
+                    <blockquote :id="`review-${index}`" class="review-text" :class="{ 'is-collapsed': isLongReview(review.text) && !expandedReviews.has(index) }">
                         <p>{{ review.text }}</p>
                     </blockquote>
+                    <button
+                        v-if="isLongReview(review.text)"
+                        type="button"
+                        class="review-more"
+                        :aria-expanded="expandedReviews.has(index)"
+                        :aria-controls="`review-${index}`"
+                        @click="toggleReview(index)"
+                    >
+                        {{ expandedReviews.has(index) ? 'Weniger anzeigen' : 'Weiterlesen' }}
+                    </button>
                     <figcaption class="review-author">
                         <span class="review-name">{{ review.author }}</span>
                         <span class="review-meta">
