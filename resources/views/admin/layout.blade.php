@@ -23,6 +23,7 @@
                     <a href="{{ route('admin.services.index') }}" @class(['is-active' => request()->routeIs('admin.services.*')])>Leistungen</a>
                 @endif
                 <a href="{{ route('admin.popups.index') }}" @class(['is-active' => request()->routeIs('admin.popups.*')])>Popups</a>
+                <a href="{{ route('admin.statistics') }}" @class(['is-active' => request()->routeIs('admin.statistics')])>Statistik</a>
                 <form method="POST" action="{{ route('admin.logout') }}" class="admin-logout">
                     @csrf
                     <button type="submit">Abmelden</button>

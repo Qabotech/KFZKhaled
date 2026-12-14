@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BlockedSlotController;
 use App\Http\Controllers\Admin\OpeningHoursController;
 use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\StatisticsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,6 +30,8 @@ Route::middleware('auth:web')->group(function () {
     Route::get('termine/{appointment}/fahrzeugschein', [AppointmentController::class, 'vehicleRegistration'])->name('appointments.registration');
     Route::get('termine/{appointment}/fahrzeugschein/ansehen', [AppointmentController::class, 'showVehicleRegistration'])->name('appointments.registration.show');
     Route::post('termine/{appointment}/status', [AppointmentController::class, 'updateStatus'])->name('appointments.status');
+
+    Route::get('statistik', StatisticsController::class)->name('statistics');
 
     Route::get('sperrzeiten', [BlockedSlotController::class, 'index'])->name('blocked-slots.index');
     Route::post('sperrzeiten', [BlockedSlotController::class, 'store'])->name('blocked-slots.store');
