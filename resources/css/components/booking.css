@@ -612,3 +612,56 @@
     gap: 0.5rem;
     margin-bottom: var(--spacing-sm);
 }
+
+/* ---- Fahrzeugschein upload (step 4) ---- */
+.booking-upload__input {
+    padding: 0.5rem;
+    cursor: pointer;
+}
+
+.booking-upload__input::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-ui);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+
+.booking-upload__file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--color-border-ui);
+    border-radius: var(--border-radius);
+}
+
+.booking-upload__file .fas {
+    color: var(--color-accent);
+}
+
+.booking-upload__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.booking-upload__remove {
+    margin-left: auto;
+    padding: 0.25rem 0.5rem;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.booking-upload__remove:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}

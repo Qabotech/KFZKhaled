@@ -1,13 +1,46 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useBooking } from '../useBooking';
 import { useAccount } from '../../account/useAccount';
+import { REGISTRATION_EXTENSIONS, validateRegistration } from '../validation';
 import type { FieldErrors } from '../types';
 
-defineProps<{ errors: FieldErrors }>();
+const props = defineProps<{ errors: FieldErrors }>();
 
 const { state } = useBooking();
 const { state: account, loadIfSession } = useAccount();
+
+/* Optional Fahrzeugschein upload. Phones offer camera or gallery via accept="image/*". */
+const fileInput = ref<HTMLInputElement | null>(null);
+const fileError = ref('');
+const registrationAccept = ['image/*', 'application/pdf', ...REGISTRATION_EXTENSIONS.map((ext) => `.${ext}`)].join(',');
+const registrationError = computed(() => fileError.value || props.errors.vehicle_registration || '');
+
+function formatSize(bytes: number): string {
+    return bytes >= 1024 * 1024
+        ? `${(bytes / 1024 / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`
+        : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function onRegistrationChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    const error = validateRegistration(file).vehicle_registration ?? '';
+    fileError.value = error;
+    if (error) {
+        input.value = '';
+        return;
+    }
+    state.vehicleRegistration = file;
+}
+
+function removeRegistration(): void {
+    state.vehicleRegistration = null;
+    fileError.value = '';
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
+}
 
 // Logged-in customer: use the account data. Only empty fields are filled, so
 // anything already typed (or changed for this booking) is kept.
@@ -85,6 +118,36 @@ onMounted(async () => {
                 aria-describedby="contact-phone-error"
             >
             <p v-if="errors.phone" id="contact-phone-error" class="booking-error">{{ errors.phone }}</p>
+        </div>
+
+        <div class="booking-field booking-upload">
+            <label for="contact-registration" class="booking-label">Fahrzeugschein <span class="booking-optional">(optional)</span></label>
+            <p id="contact-registration-hint" class="booking-hint">
+                Foto oder Scan der Zulassungsbescheinigung Teil I, damit wir die passenden Teile vorab bestellen können.
+                JPG, PNG, HEIC oder PDF, höchstens 10 MB.
+            </p>
+
+            <div v-if="state.vehicleRegistration" class="booking-upload__file">
+                <i class="fas fa-file-circle-check" aria-hidden="true"></i>
+                <span class="booking-upload__name">{{ state.vehicleRegistration.name }}</span>
+                <span class="booking-hint">({{ formatSize(state.vehicleRegistration.size) }})</span>
+                <button type="button" class="booking-upload__remove" @click="removeRegistration">
+                    Entfernen<span class="visually-hidden">: {{ state.vehicleRegistration.name }}</span>
+                </button>
+            </div>
+            <input
+                v-show="!state.vehicleRegistration"
+                id="contact-registration"
+                ref="fileInput"
+                class="booking-input booking-upload__input"
+                type="file"
+                name="vehicle_registration"
+                :accept="registrationAccept"
+                :aria-invalid="registrationError ? 'true' : undefined"
+                aria-describedby="contact-registration-hint contact-registration-error"
+                @change="onRegistrationChange"
+            >
+            <p v-if="registrationError" id="contact-registration-error" class="booking-error" role="alert">{{ registrationError }}</p>
         </div>
 
         <div class="booking-field">

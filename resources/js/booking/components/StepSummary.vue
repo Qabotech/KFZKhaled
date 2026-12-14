@@ -86,7 +86,12 @@ onBeforeUnmount(() => {
             </div>
             <div>
                 <dt>Fahrzeug</dt>
-                <dd>{{ state.vehicle.plate }} · {{ [state.vehicle.make, state.vehicle.model].filter(Boolean).join(' ') }}</dd>
+                <dd>
+                    {{ state.vehicle.plate }} · {{ [state.vehicle.make, state.vehicle.model].filter(Boolean).join(' ') }}
+                    <template v-if="state.vehicleRegistration">
+                        <br><span class="booking-hint">Fahrzeugschein: {{ state.vehicleRegistration.name }}</span>
+                    </template>
+                </dd>
             </div>
             <div>
                 <dt>Kontakt</dt>

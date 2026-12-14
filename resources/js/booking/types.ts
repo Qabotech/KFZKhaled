@@ -57,6 +57,8 @@ export interface BookingPayload {
     website: string;
     /** Only sent when Turnstile is enabled. */
     turnstile_token?: string;
+    /** Optional Fahrzeugschein; when present the booking is sent as multipart/form-data. */
+    vehicle_registration?: File;
 }
 
 export interface BookingResult {

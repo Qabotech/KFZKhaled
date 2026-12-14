@@ -1,6 +1,6 @@
 import { computed, reactive } from 'vue';
 import type { BookingPayload, BookingResult, BootstrapData } from './types';
-import { validateContact, validateDateTime, validateServices, validateVehicle } from './validation';
+import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle } from './validation';
 
 /**
  * Wizard state: one module-level reactive object (no Pinia), so it survives
@@ -26,6 +26,8 @@ function initialState() {
         date: null as string | null,
         time: null as string | null,
         contact: { name: '', email: '', phone: '', notes: '', privacy: false },
+        /** Optional photo/scan of the Fahrzeugschein (step 4); sent as multipart. */
+        vehicleRegistration: null as File | null,
         /** Honeypot; stays empty for humans. */
         website: '',
         /** Cloudflare Turnstile token (only if enabled in config/shop.php). */
@@ -47,7 +49,7 @@ function stepIsValid(step: number): boolean {
         case 3:
             return Object.keys(validateDateTime(state.date, state.time)).length === 0;
         case 4:
-            return Object.keys(validateContact(state.contact)).length === 0;
+            return Object.keys({ ...validateContact(state.contact), ...validateRegistration(state.vehicleRegistration) }).length === 0;
         default:
             return true;
     }
@@ -85,6 +87,7 @@ function payload(): BookingPayload {
         privacy: state.contact.privacy,
         website: state.website,
         ...(config.data?.turnstile.enabled ? { turnstile_token: state.turnstileToken } : {}),
+        ...(state.vehicleRegistration ? { vehicle_registration: state.vehicleRegistration } : {}),
     };
 }
 

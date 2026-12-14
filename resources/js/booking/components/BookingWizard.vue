@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { LAST_STEP, STEPS, useBooking } from '../useBooking';
-import { validateContact, validateDateTime, validateServices, validateVehicle } from '../validation';
+import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle } from '../validation';
 import { bookingApi, ApiError } from '../api';
 import type { FieldErrors } from '../types';
 import StepServices from './StepServices.vue';
@@ -35,7 +35,7 @@ const validators: Record<number, () => FieldErrors> = {
     1: () => validateServices(state.serviceIds),
     2: () => validateVehicle(state.vehicle),
     3: () => validateDateTime(state.date, state.time),
-    4: () => validateContact(state.contact),
+    4: () => ({ ...validateContact(state.contact), ...validateRegistration(state.vehicleRegistration) }),
 };
 
 /** Current step from ?schritt=N, so browser back/forward walks the steps. */
@@ -86,6 +86,7 @@ const FIELD_STEP: Record<string, number> = {
     email: 4,
     phone: 4,
     notes: 4,
+    vehicle_registration: 4,
     privacy: 4,
 };
 
@@ -108,7 +109,7 @@ async function submit(): Promise<void> {
         state.result = await bookingApi.book(payload());
         goTo(LAST_STEP, true);
     } catch (e) {
-        if (e instanceof ApiError && e.status === 422) {
+        if (e instanceof ApiError && (e.status === 422 || e.status === 413)) {
             errors.value = e.fieldErrors;
             const target = Math.min(...Object.keys(e.fieldErrors).map((f) => FIELD_STEP[f] ?? 5));
             goTo(target);

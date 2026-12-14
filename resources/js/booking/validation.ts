@@ -10,6 +10,10 @@ export const PLATE_PATTERN = '^([A-ZÄÖÜ]{1,3})([- ]?)([A-Z]{1,2})[- ]?([1-9][
 // Keep identical to StoreAppointmentRequest::PHONE_PATTERN.
 export const PHONE_PATTERN = '^[+0-9 ()\\/-]{6,40}$';
 
+// Keep identical to StoreAppointmentRequest::REGISTRATION_MIMES / REGISTRATION_MAX_KB.
+export const REGISTRATION_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'pdf'];
+export const REGISTRATION_MAX_BYTES = 10240 * 1024;
+
 export const PLATE_MESSAGE = 'Bitte geben Sie ein gültiges deutsches Kennzeichen ein (z. B. ESW-AB 123).';
 
 const plateRegex = new RegExp(PLATE_PATTERN, 'u');
@@ -105,4 +109,19 @@ export function validateContact(contact: { name: string; email: string; phone: s
         errors.privacy = 'Bitte stimmen Sie der Datenschutzerklärung zu.';
     }
     return errors;
+}
+
+/** Optional Fahrzeugschein upload (step 4). */
+export function validateRegistration(file: File | null): FieldErrors {
+    if (!file) {
+        return {};
+    }
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!REGISTRATION_EXTENSIONS.includes(extension)) {
+        return { vehicle_registration: 'Bitte laden Sie den Fahrzeugschein als Foto (JPG, PNG, HEIC) oder PDF hoch.' };
+    }
+    if (file.size > REGISTRATION_MAX_BYTES) {
+        return { vehicle_registration: 'Der Fahrzeugschein darf höchstens 10 MB groß sein.' };
+    }
+    return {};
 }
