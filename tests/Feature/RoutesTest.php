@@ -27,6 +27,7 @@ class RoutesTest extends TestCase
             'agb' => ['/agb', 'AGB - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/agb'],
             'ueber uns' => ['/ueber-uns', 'Über uns - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/ueber-uns'],
             'kontakt' => ['/kontakt', 'Kontakt - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/kontakt'],
+            'leistungen' => ['/leistungen', 'Leistungen - Kfz Meisterbetrieb Khaled', 'https://kfzmeisterkhaled.de/leistungen'],
         ];
     }
 
@@ -99,6 +100,7 @@ class RoutesTest extends TestCase
             'agb' => ['/agb'],
             'ueber uns' => ['/ueber-uns'],
             'kontakt' => ['/kontakt'],
+            'leistungen' => ['/leistungen'],
             'konto' => ['/konto'],
             'konto anmelden' => ['/konto/anmelden'],
             'konto registrieren' => ['/konto/registrieren'],

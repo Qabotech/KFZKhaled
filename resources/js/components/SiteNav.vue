@@ -6,7 +6,7 @@ import { useSamePageLink } from '../composables/useSamePageLink';
 // Markup and classes ported 1:1 from legacy/nav.html; behaviour from legacy/script.js.
 const links = [
     { to: '/', label: 'Home' },
-    { to: '/#services', label: 'Leistungen' },
+    { to: '/leistungen', label: 'Leistungen' },
     { to: '/ueber-uns', label: 'Über uns' },
     { to: '/kontakt', label: 'Kontakt' },
     { to: '/impressum', label: 'Impressum' },

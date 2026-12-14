@@ -1,0 +1,188 @@
+/*
+ * Leistungen page (/leistungen). Scoped to .services-page like
+ * about-page.css / contact-page.css. Service data: resources/js/data/services.ts.
+ */
+
+:root:has(.services-page) {
+    --font-family: var(--font-body);
+}
+
+.services-page.content {
+    display: block;
+    min-height: 80vh;
+    padding: calc(var(--spacing-xxl) + 3rem) 0 var(--spacing-xxl);
+    background: var(--surface-gradient), var(--color-bg);
+}
+
+.services-page__container {
+    max-width: 72rem;
+}
+
+.services-page__eyebrow {
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+.services-page__title,
+.services-page__section-title,
+.service-tile__title,
+.services-page__step-title {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+}
+
+.services-page__title {
+    font-size: var(--fs-5);
+    margin: 0.25rem 0 var(--spacing-sm);
+}
+
+.services-page__lead {
+    font-size: var(--fs-1);
+    color: var(--color-text);
+    max-width: 46rem;
+}
+
+/* ---- Service tiles ---- */
+.services-page__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: var(--spacing-md);
+    margin: var(--spacing-lg) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.service-tile {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    scroll-margin-top: 7rem; /* /leistungen#klimaservice below the fixed nav */
+}
+
+/* Fixed-ratio slot: the icon now, a photo later (same height either way). */
+.service-tile__media {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: radial-gradient(80% 90% at 50% 40%, var(--accent-tint-8), transparent 70%), var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.service-tile__icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+}
+
+.service-tile__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.service-tile__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--spacing-md);
+}
+
+.service-tile__title {
+    font-size: var(--fs-1);
+    margin-bottom: var(--spacing-xs);
+}
+
+.service-tile__text {
+    flex: 1;
+    color: var(--color-text-muted);
+}
+
+.service-tile__button {
+    align-self: flex-start;
+    margin-top: var(--spacing-md);
+}
+
+/* ---- Steps ---- */
+.services-page__steps,
+.services-page__cta {
+    margin-top: var(--spacing-xl);
+}
+
+.services-page__section-title {
+    font-size: var(--fs-3);
+    margin-bottom: var(--spacing-sm);
+}
+
+.services-page__step-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.services-page__step {
+    position: relative;
+    padding: var(--spacing-md);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border-accent);
+    border-radius: var(--border-radius-lg);
+}
+
+.services-page__step .fas {
+    font-size: 1.5rem;
+    color: var(--color-accent);
+}
+
+.services-page__step-number {
+    position: absolute;
+    top: var(--spacing-sm);
+    right: var(--spacing-md);
+    font-family: var(--font-display);
+    font-size: var(--fs-3);
+    color: var(--color-border-ui);
+}
+
+.services-page__step-title {
+    font-size: var(--fs-1);
+    margin: var(--spacing-xs) 0 0.25rem;
+}
+
+/* ---- CTA ---- */
+.services-page__cta {
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+}
+
+.services-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+.services-page .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Home page: "Alle Leistungen" under the service cards. */
+.services-more {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--spacing-xl);
+}

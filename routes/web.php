@@ -19,6 +19,7 @@ Route::get('/datenschutz', [SpaController::class, 'show'])->defaults('page', 'da
 Route::get('/agb', [SpaController::class, 'show'])->defaults('page', 'agb')->name('agb');
 Route::get('/ueber-uns', [SpaController::class, 'show'])->defaults('page', 'ueberUns')->name('ueber-uns');
 Route::get('/kontakt', [SpaController::class, 'show'])->defaults('page', 'kontakt')->name('kontakt');
+Route::get('/leistungen', [SpaController::class, 'show'])->defaults('page', 'leistungen')->name('leistungen');
 
 /*
 |--------------------------------------------------------------------------

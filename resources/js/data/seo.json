@@ -31,6 +31,11 @@
             "ogTitle": "Über uns - Kfz Meisterbetrieb Khaled",
             "ogDescription": "Vom Flüchtling zum Kfz-Meister: Khaled und sein Meisterbetrieb in Waldkappel."
         },
+        "leistungen": {
+            "path": "/leistungen",
+            "title": "Leistungen - Kfz Meisterbetrieb Khaled",
+            "description": "Kfz-Reparaturen, Fahrzeugdiagnose, Reifenservice, Inspektion, Klimaservice, Motoreninstandsetzung und TÜV-Service in Waldkappel – mit 1 Jahr Garantie. Jetzt Termin online buchen."
+        },
         "kontakt": {
             "path": "/kontakt",
             "title": "Kontakt - Kfz Meisterbetrieb Khaled",

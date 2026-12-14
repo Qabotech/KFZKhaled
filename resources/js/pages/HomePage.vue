@@ -4,24 +4,13 @@ import { business, whatsapp } from '../data/business';
 import { useFadeInOnScroll } from '../composables/useFadeInOnScroll';
 import { useParallax } from '../composables/useParallax';
 import { useOpeningHours } from '../composables/useOpeningHours';
+import { services } from '../data/services';
 import ConsentGate from '../components/ConsentGate.vue';
 import CookieConsent from '../components/CookieConsent.vue';
 import SitePopup from '../components/SitePopup.vue';
 
 // Markup and classes ported 1:1 from legacy/index.html (commented-out
 // sections omitted). Behaviour from legacy/script.js and the inline script.
-
-const services = [
-    { icon: 'repair.png', alt: 'Kfz-Reparaturen', title: 'Kfz-Reparaturen aller Art', description: 'Vom kleinen Schaden bis zur komplexen Instandsetzung – wir bringen Ihr Auto zuverlässig wieder auf die Straße.' },
-    { icon: 'battery.png', alt: 'Elektronische Fahrzeugdiagnose', title: 'Elektronische Fahrzeugdiagnose', description: 'Mit moderner Diagnosetechnik finden wir schnell und präzise jeden Fehler – für alle Fahrzeugtypen.' },
-    { icon: 'tire.png', alt: 'Reifenservice', title: 'Reifenservice & Reifenwechsel', description: 'Professionelle Montage, Auswuchten und Saisonwechsel Ihrer Reifen.' },
-    { icon: 'inspection.png', alt: 'Inspektionen', title: 'Inspektionen nach Herstellervorgaben', description: 'Damit Ihre Herstellergarantie erhalten bleibt – fachgerecht durchgeführt und vollständig dokumentiert.' },
-    { icon: 'AC.png', alt: 'Klimaservice', title: 'Klimaservice', description: 'Wartung, Reinigung und Reparatur Ihrer Klimaanlage für ein angenehmes und frisches Fahrgefühl.' },
-    { icon: 'motor.png', alt: 'Motoreninstandsetzung', title: 'Motoreninstandsetzung', description: 'Fachgerechte Reparaturen bei Motorschäden oder Verschleiß – wir sorgen dafür, dass Ihr Motor wieder rund läuft.' },
-    { icon: 'tuv.png', alt: 'TÜV / HU & AU Service', title: 'TÜV / HU & AU Service', description: 'Keine Wartezeit, kein Stress – wir übernehmen alle Aufgaben für Sie. Vorabkontrolle und Prüfstellenfahrt inklusive.' },
-    { icon: 'buy.png', alt: 'An- und Verkauf von Fahrzeugen', title: 'An- und Verkauf von Fahrzeugen', description: 'Große Auswahl an gebrauchten Fahrzeugen mit Garantie. Finanzierung, Anzahlung und Inzahlungnahme möglich.' },
-    { icon: 'more.png', alt: 'Und vieles mehr', title: 'Und vieles mehr', description: 'Auch Bremsenservice, Ölwechsel, Auspuffarbeiten und Fahrwerkswartung gehören zu unserem Angebot.' },
-] as const;
 
 const whyChooseList = ['Zertifizierte Techniker', 'Schnelle Bearbeitungszeit', 'Faire Preise', 'Umfassende Garantie'] as const;
 
@@ -94,13 +83,16 @@ onUnmounted(() => clearTimeout(heroTimer));
                 <p class="section-description">Unsere Werkstatt bietet Ihnen unter anderem</p>
             </div>
             <div class="services-grid" ref="servicesGrid">
-                <div v-for="service in services" :key="service.icon" class="service-card">
+                <div v-for="service in services" :key="service.slug" class="service-card">
                     <div class="service-icon">
                         <img :src="`/media/services/${service.icon}`" :alt="service.alt" width="48" height="48">
                     </div>
                     <h3 class="service-title">{{ service.title }}</h3>
                     <p class="service-description">{{ service.description }}</p>
                 </div>
+            </div>
+            <div class="services-more">
+                <RouterLink to="/leistungen" class="btn btn-outline">Alle Leistungen</RouterLink>
             </div>
         </div>
     </section>

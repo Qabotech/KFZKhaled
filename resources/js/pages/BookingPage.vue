@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import BookingWizard from '../booking/components/BookingWizard.vue';
 import { bookingApi, ApiError } from '../booking/api';
 import { useBooking } from '../booking/useBooking';
 import { useAccount } from '../account/useAccount';
 
-const { config } = useBooking();
+const { config, state, clearSlot } = useBooking();
+const route = useRoute();
+const router = useRouter();
 // Asked from the server only if this browser already has account cookies
 // (loadIfSession): for guests /termin stays cookie-free.
 const { state: account, loadIfSession } = useAccount();
@@ -20,10 +23,29 @@ async function load(): Promise<void> {
     }
 }
 
-onMounted(() => {
-    if (!config.data) {
-        void load();
+/**
+ * /termin?leistung=<name> (from /leistungen): preselect that service. Names
+ * come from data/services.ts → bookingName; unknown names are ignored.
+ */
+function applyPreselection(): void {
+    const wanted = typeof route.query.leistung === 'string' ? route.query.leistung.trim().toLowerCase() : '';
+    if (!wanted) {
+        return;
     }
+    const service = config.data?.services.find((s) => s.name.trim().toLowerCase() === wanted);
+    if (service && !state.result && !state.serviceIds.includes(service.id)) {
+        state.serviceIds = [...state.serviceIds, service.id];
+        clearSlot();
+    }
+    // Keep the URL clean (and the wizard's ?schritt handling unchanged).
+    void router.replace({ name: 'termin' });
+}
+
+onMounted(async () => {
+    if (!config.data) {
+        await load();
+    }
+    applyPreselection();
     void loadIfSession();
 });
 </script>

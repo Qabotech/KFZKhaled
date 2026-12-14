@@ -22,7 +22,7 @@
     @endif
     <meta property="og:type" content="website">
 
-    @if (! in_array($page, ['home', 'termin', 'terminStornieren', 'ueberUns', 'kontakt'], true))
+    @if (! in_array($page, ['home', 'termin', 'terminStornieren', 'ueberUns', 'kontakt', 'leistungen'], true))
         {{-- Legacy Inter from Google Fonts for pages not yet migrated to the self-hosted
              fonts. The pilot (home) and the booking pages (DSGVO: no third parties on that
              flow) use self-hosted fonts and make no Google request. Keep the list in sync

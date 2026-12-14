@@ -19,3 +19,6 @@
 
 /* Kontakt page (/kontakt): scoped to .contact-page. */
 @import './components/contact-page.css';
+
+/* Leistungen page (/leistungen): scoped to .services-page. */
+@import './components/services-page.css';

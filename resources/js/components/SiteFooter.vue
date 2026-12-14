@@ -8,7 +8,7 @@ import { openConsentSettings } from '../consent/consentManager';
 // Markup and classes ported 1:1 from legacy/footer.html.
 const navigationLinks = [
     { to: '/#home', label: 'Home' },
-    { to: '/#services', label: 'Leistungen' },
+    { to: '/leistungen', label: 'Leistungen' },
     { to: '/ueber-uns', label: 'Über uns' },
     { to: '/kontakt', label: 'Kontakt' },
 ] as const;
