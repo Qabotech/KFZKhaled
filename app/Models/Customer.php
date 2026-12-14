@@ -9,12 +9,30 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Customer account (guard "customer"). Not an admin: admins are App\Models\User.
  */
 class Customer extends Authenticatable implements MustVerifyEmail
 {
+    /** Minimum length of a customer password (frontend hints say the same). */
+    public const PASSWORD_MIN = 10;
+
+    /** Password rule for registration and password reset. */
+    public static function passwordRule(): Password
+    {
+        return Password::min(self::PASSWORD_MIN)->letters()->numbers();
+    }
+
+    /** @return array<string, string> German messages for passwordRule(). */
+    public static function passwordMessages(): array
+    {
+        $text = 'Das Passwort muss mindestens '.self::PASSWORD_MIN.' Zeichen lang sein und Buchstaben und Zahlen enthalten.';
+
+        return ['password.min' => $text, 'password.letters' => $text, 'password.numbers' => $text];
+    }
+
     /** @use HasFactory<CustomerFactory> */
     use HasFactory;
 

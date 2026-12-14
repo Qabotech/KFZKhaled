@@ -19,8 +19,8 @@ class AccountAuthTest extends TestCase
             'name' => 'Max Mustermann',
             'email' => 'Max@Example.com',
             'phone' => '0170 1234567',
-            'password' => 'geheim123',
-            'password_confirmation' => 'geheim123',
+            'password' => 'geheim12345',
+            'password_confirmation' => 'geheim12345',
             'privacy' => true,
         ], $overrides);
     }
@@ -52,7 +52,7 @@ class AccountAuthTest extends TestCase
         ]))
             ->assertUnprocessable()
             ->assertJsonPath('errors.email.0', 'Für diese E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich an.')
-            ->assertJsonPath('errors.password.0', 'Das Passwort muss mindestens 8 Zeichen lang sein.')
+            ->assertJsonPath('errors.password.0', 'Das Passwort muss mindestens 10 Zeichen lang sein und Buchstaben und Zahlen enthalten.')
             ->assertJsonPath('errors.privacy.0', 'Bitte bestätigen Sie die Datenschutzerklärung.');
     }
 

@@ -67,12 +67,12 @@ async function submit(): Promise<void> {
                         class="booking-input"
                         type="password"
                         autocomplete="new-password"
-                        minlength="8"
+                        minlength="10"
                         required
                         :aria-invalid="errors.password ? 'true' : undefined"
                         aria-describedby="reset-password-hint reset-password-error"
                     >
-                    <p id="reset-password-hint" class="booking-hint">Mindestens 8 Zeichen.</p>
+                    <p id="reset-password-hint" class="booking-hint">Mindestens 10 Zeichen, mit Buchstaben und Zahlen.</p>
                     <p v-if="errors.password" id="reset-password-error" class="booking-error">{{ errors.password }}</p>
                 </div>
                 <div class="booking-field">

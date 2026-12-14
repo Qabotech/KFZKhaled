@@ -7,7 +7,6 @@ use App\Models\Customer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,7 +29,7 @@ final class AuthController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:190', 'unique:customers,email'],
             'phone' => ['nullable', 'string', 'max:40'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8)],
+            'password' => ['required', 'string', 'confirmed', Customer::passwordRule()],
             'privacy' => ['accepted'],
         ], [
             'name.required' => 'Bitte geben Sie Ihren Namen ein.',
@@ -39,8 +38,8 @@ final class AuthController extends Controller
             'email.unique' => 'Für diese E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich an.',
             'password.required' => 'Bitte wählen Sie ein Passwort.',
             'password.confirmed' => 'Die Passwörter stimmen nicht überein.',
-            'password.min' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
             'privacy.accepted' => 'Bitte bestätigen Sie die Datenschutzerklärung.',
+            ...Customer::passwordMessages(),
         ]);
 
         $customer = Customer::create([

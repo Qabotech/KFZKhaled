@@ -72,6 +72,9 @@ class AppServiceProvider extends ServiceProvider
      * "throttle:N,M" shares one counter per IP across all routes, so browsing
      * slots would use up the 5 booking attempts.
      */
+    /** Login attempts per e-mail address and hour, across all IPs. */
+    private const LOGIN_ATTEMPTS_PER_ACCOUNT_HOUR = 20;
+
     private function configureRateLimiting(): void
     {
         $limits = [
@@ -87,6 +90,15 @@ class AppServiceProvider extends ServiceProvider
 
         foreach ($limits as $name => $perMinute) {
             RateLimiter::for($name, fn (Request $request): Limit => Limit::perMinute($perMinute)->by($name.'|'.$request->ip()));
+        }
+
+        // Logins: additionally per account, so guessing one password from many
+        // IPs is limited too (20 attempts per hour and e-mail address).
+        foreach (['admin-login', 'customer-login'] as $name) {
+            RateLimiter::for($name, fn (Request $request): array => [
+                Limit::perMinute($limits[$name])->by($name.'|'.$request->ip()),
+                Limit::perHour(self::LOGIN_ATTEMPTS_PER_ACCOUNT_HOUR)->by($name.'|account|'.mb_strtolower((string) $request->input('email'))),
+            ]);
         }
     }
 }

@@ -8,7 +8,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 
 final class PasswordResetController extends Controller
@@ -37,11 +36,11 @@ final class PasswordResetController extends Controller
         $data = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string', 'confirmed', PasswordRule::min(8)],
+            'password' => ['required', 'string', 'confirmed', Customer::passwordRule()],
         ], [
             'password.required' => 'Bitte wählen Sie ein Passwort.',
             'password.confirmed' => 'Die Passwörter stimmen nicht überein.',
-            'password.min' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
+            ...Customer::passwordMessages(),
         ]);
         $data['email'] = mb_strtolower($data['email']);
 
