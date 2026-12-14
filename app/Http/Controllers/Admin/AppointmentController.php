@@ -82,6 +82,37 @@ final class AppointmentController extends Controller
         );
     }
 
+    /**
+     * The Fahrzeugschein inline, for the viewer dialog in /admin/termine.
+     * Only image/PDF types from an allowlist are served inline (Content-Type
+     * from the extension, which the upload validated against the content).
+     */
+    public function showVehicleRegistration(Appointment $appointment): StreamedResponse
+    {
+        abort_unless($appointment->hasVehicleRegistration(), 404);
+
+        $type = Appointment::REGISTRATION_INLINE_TYPES[$appointment->vehicleRegistrationExtension()] ?? null;
+        abort_if($type === null, 415);
+
+        $headers = [
+            'Content-Type' => $type,
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        // Images never need scripts; Chrome's PDF viewer does not work in a sandbox.
+        if ($type !== 'application/pdf') {
+            $headers['Content-Security-Policy'] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox";
+        }
+
+        return Storage::disk(Appointment::REGISTRATION_DISK)->response(
+            $appointment->vehicle_registration_path,
+            $appointment->vehicleRegistrationFilename(),
+            $headers,
+            'inline',
+        );
+    }
+
     public function updateStatus(Request $request, Appointment $appointment): RedirectResponse
     {
         $allowed = self::TRANSITIONS[$appointment->status->value];

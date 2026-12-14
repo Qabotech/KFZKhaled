@@ -28,6 +28,15 @@ class Appointment extends Model
 
     public const REGISTRATION_DIR = 'fahrzeugscheine';
 
+    /** Types the admin viewer shows inline (HEIC only displays in Safari, so it is download-only). */
+    public const REGISTRATION_INLINE_TYPES = [
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        'pdf' => 'application/pdf',
+    ];
+
     protected $fillable = [
         'customer_name',
         'email',
@@ -92,12 +101,25 @@ class Appointment extends Model
             && Storage::disk(self::REGISTRATION_DISK)->exists($this->vehicle_registration_path);
     }
 
+    public function vehicleRegistrationExtension(): string
+    {
+        return strtolower(pathinfo((string) $this->vehicle_registration_path, PATHINFO_EXTENSION));
+    }
+
+    /** "image", "pdf" or null (not viewable in the browser, download only). */
+    public function vehicleRegistrationViewer(): ?string
+    {
+        $type = self::REGISTRATION_INLINE_TYPES[$this->vehicleRegistrationExtension()] ?? null;
+
+        return $type === null ? null : ($type === 'application/pdf' ? 'pdf' : 'image');
+    }
+
     /** Download name for the Fahrzeugschein, e.g. "Fahrzeugschein-KH-2026-000123-ESW-AB-123.pdf". */
     public function vehicleRegistrationFilename(): string
     {
         $plate = preg_replace('/[^A-Z0-9ÄÖÜ]+/u', '-', $this->vehicle_plate);
 
-        return "Fahrzeugschein-{$this->reference}-{$plate}.".pathinfo((string) $this->vehicle_registration_path, PATHINFO_EXTENSION);
+        return "Fahrzeugschein-{$this->reference}-{$plate}.".$this->vehicleRegistrationExtension();
     }
 
     public function deleteVehicleRegistration(): void

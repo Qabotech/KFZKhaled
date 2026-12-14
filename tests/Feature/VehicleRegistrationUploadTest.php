@@ -127,13 +127,52 @@ class VehicleRegistrationUploadTest extends TestCase
         $this->get($url)->assertRedirect();
 
         $this->actingAs(User::factory()->create());
-        $this->get('/admin/termine?from=2027-03-17')->assertSee('Fahrzeugschein herunterladen');
+        $this->get('/admin/termine?from=2027-03-17')->assertSee('Herunterladen');
         $this->get($url)
             ->assertOk()
             ->assertDownload($appointment->vehicleRegistrationFilename());
 
         $without = Appointment::factory()->at('2027-03-19 10:00')->create();
         $this->get("/admin/termine/{$without->id}/fahrzeugschein")->assertNotFound();
+    }
+
+    public function test_admin_can_view_images_and_pdfs_inline(): void
+    {
+        $this->book(UploadedFile::fake()->create('schein.jpg', 100, 'image/jpeg'))->assertCreated();
+        $appointment = Appointment::sole();
+        $url = "/admin/termine/{$appointment->id}/fahrzeugschein/ansehen";
+
+        $this->get($url)->assertRedirect();
+
+        $this->actingAs(User::factory()->create());
+        $this->get('/admin/termine?from=2027-03-17')
+            ->assertSee('Fahrzeugschein ansehen')
+            ->assertSee('data-registration-kind="image"', false)
+            ->assertSee('registration-viewer', false);
+
+        $response = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertStringStartsWith('inline', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('sandbox', $response->headers->get('Content-Security-Policy'));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+
+        $pdf = Appointment::factory()->at('2027-03-19 10:00')->create(['vehicle_registration_path' => 'fahrzeugscheine/x.pdf']);
+        Storage::disk(Appointment::REGISTRATION_DISK)->put('fahrzeugscheine/x.pdf', '%PDF-1.4');
+        $this->get("/admin/termine/{$pdf->id}/fahrzeugschein/ansehen")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeaderMissing('Content-Security-Policy');
+    }
+
+    public function test_heic_is_download_only(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $heic = Appointment::factory()->at('2027-03-19 10:00')->create(['vehicle_registration_path' => 'fahrzeugscheine/x.heic']);
+        Storage::disk(Appointment::REGISTRATION_DISK)->put('fahrzeugscheine/x.heic', 'heic');
+
+        $this->get('/admin/termine?from=2027-03-17')
+            ->assertDontSee('Fahrzeugschein ansehen')
+            ->assertSee('Herunterladen');
+        $this->get("/admin/termine/{$heic->id}/fahrzeugschein/ansehen")->assertStatus(415);
     }
 
     public function test_file_is_deleted_on_cancellation(): void

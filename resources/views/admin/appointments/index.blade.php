@@ -75,7 +75,18 @@
                                 <strong>{{ $appointment->vehicle_plate }}</strong><br>
                                 {{ trim($appointment->vehicle_make.' '.$appointment->vehicle_model) }}
                                 @if ($appointment->vehicle_registration_path)
-                                    <br><a href="{{ route('admin.appointments.registration', $appointment) }}">Fahrzeugschein herunterladen</a>
+                                    <div class="admin-registration">
+                                        @if ($viewer = $appointment->vehicleRegistrationViewer())
+                                            <button type="button" class="admin-button admin-button--small"
+                                                data-registration-view="{{ route('admin.appointments.registration.show', $appointment) }}"
+                                                data-registration-kind="{{ $viewer }}"
+                                                data-registration-title="Fahrzeugschein {{ $appointment->vehicle_plate }} ({{ $appointment->reference }})"
+                                                data-registration-download="{{ route('admin.appointments.registration', $appointment) }}">
+                                                Fahrzeugschein ansehen
+                                            </button>
+                                        @endif
+                                        <a href="{{ route('admin.appointments.registration', $appointment) }}">Herunterladen</a>
+                                    </div>
                                 @endif
                             </td>
                             <td>
@@ -108,5 +119,16 @@
         </div>
 
         <div class="admin-pagination">{{ $appointments->links() }}</div>
+
+        <dialog class="admin-viewer" id="registration-viewer" aria-labelledby="registration-viewer-title">
+            <div class="admin-viewer__header">
+                <h2 id="registration-viewer-title" class="admin-viewer__title"></h2>
+                <a class="admin-button admin-button--small" data-viewer-download href="#">Herunterladen</a>
+                <a class="admin-button admin-button--small" data-viewer-open href="#" target="_blank" rel="noopener">In neuem Tab öffnen</a>
+                <button type="button" class="admin-button admin-button--small" data-viewer-close>Schließen</button>
+            </div>
+            <div class="admin-viewer__body" data-viewer-body></div>
+        </dialog>
+        @vite('resources/js/admin/registrationViewer.ts')
     @endif
 @endsection
