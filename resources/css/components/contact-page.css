@@ -83,6 +83,12 @@
     color: var(--color-accent);
 }
 
+/* Telefon card: "Werkstatt" + "Mobil", one per line. */
+.contact-card__line {
+    display: block;
+    white-space: nowrap;
+}
+
 .contact-card address {
     font-style: normal;
 }

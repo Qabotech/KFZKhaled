@@ -11,7 +11,10 @@ export const business = {
         zipCity: '37284 Waldkappel',
         country: 'Deutschland',
     },
+    /** Mobile (also WhatsApp). */
     phone: '0176 23393002',
+    /** Workshop landline. */
+    landline: '05658 9239324',
     email: 'info@kfzmeisterkhaled.de',
     vatId: 'Folgt',
     /**
@@ -32,6 +35,11 @@ export const business = {
     mapEmbedUrl:
         'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d80114.12691165763!2d9.785796733587272!3d51.13490431970442!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x44e0d737c7bb063b%3A0x839a2cda1455dd7e!2sKfz-Meisterbetrieb%20Khaled!5e0!3m2!1sen!2sde!4v1755641045321!5m2!1sen!2sde',
 } as const;
+
+/** tel: link in international format, e.g. '05658 9239324' → 'tel:+4956589239324'. */
+export function telHref(number: string): string {
+    return `tel:+49${number.replace(/\s/g, '').replace(/^0/, '')}`;
+}
 
 /** WhatsApp deep links, copied verbatim from the legacy site. */
 export const whatsapp = {

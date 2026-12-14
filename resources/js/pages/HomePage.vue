@@ -155,7 +155,7 @@ onUnmounted(() => clearTimeout(heroTimer));
                     </div>
                     <div class="contact-item">
                         <h3>Kontaktieren Sie uns</h3>
-                        <p>Handy: {{ business.phone }}<br>Email: {{ business.email }}
+                        <p>Tel.: {{ business.landline }}<br>Handy: {{ business.phone }}<br>Email: {{ business.email }}
                         </p>
                     </div>
                 </div>

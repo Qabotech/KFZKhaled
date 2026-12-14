@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, reactive, ref } from 'vue';
-import { business, whatsapp } from '../data/business';
+import { business, telHref, whatsapp } from '../data/business';
 import { useOpeningHours } from '../composables/useOpeningHours';
 import { validateContactForm, type ContactErrors, type ContactForm } from '../contact/validation';
 import ConsentGate from '../components/ConsentGate.vue';
@@ -8,7 +8,6 @@ import ConsentGate from '../components/ConsentGate.vue';
 import CookieConsent from '../components/CookieConsent.vue';
 
 const openingHours = useOpeningHours();
-const phoneHref = `tel:+49${business.phone.replace(/\s/g, '').replace(/^0/, '')}`;
 
 const form = reactive<ContactForm>({ name: '', email: '', phone: '', message: '', privacy: false });
 /** Honeypot; stays empty for humans. */
@@ -78,7 +77,8 @@ async function submit(): Promise<void> {
                 <li class="contact-card">
                     <i class="fas fa-phone" aria-hidden="true"></i>
                     <h2 class="contact-card__title">Telefon</h2>
-                    <a :href="phoneHref">{{ business.phone }}</a>
+                    <span class="contact-card__line">Werkstatt: <a :href="telHref(business.landline)">{{ business.landline }}</a></span>
+                    <span class="contact-card__line">Mobil: <a :href="telHref(business.phone)">{{ business.phone }}</a></span>
                 </li>
                 <li class="contact-card">
                     <i class="fab fa-whatsapp" aria-hidden="true"></i>

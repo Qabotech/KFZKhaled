@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { business } from '../data/business';
+import { business, telHref } from '../data/business';
 import { press } from '../data/press';
 
 // Intro text from the home page's "Über uns" section (HomePage.vue #about).
@@ -65,7 +65,7 @@ function formatDate(iso: string): string {
 
             <section class="about-page__cta" aria-labelledby="cta-title">
                 <h2 id="cta-title" class="about-page__section-title">Überzeugen Sie sich selbst</h2>
-                <p>{{ business.address.street }}, {{ business.address.zipCity }} · Tel. <a :href="`tel:${business.phone.replace(/\s/g, '')}`">{{ business.phone }}</a></p>
+                <p>{{ business.address.street }}, {{ business.address.zipCity }} · Tel. <a :href="telHref(business.landline)">{{ business.landline }}</a> · Mobil <a :href="telHref(business.phone)">{{ business.phone }}</a></p>
                 <div class="about-page__actions">
                     <RouterLink to="/termin" class="btn btn-primary">Termin vereinbaren</RouterLink>
                     <RouterLink to="/kontakt" class="btn btn-outline">Kontakt</RouterLink>
