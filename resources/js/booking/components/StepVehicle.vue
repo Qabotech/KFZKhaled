@@ -36,7 +36,7 @@ function tidyPlate(): void {
                 aria-describedby="vehicle-plate-hint vehicle-plate-error"
                 @blur="tidyPlate"
             >
-            <p id="vehicle-plate-hint" class="booking-hint">Format: Ort-Buchstaben Zahl, z. B. ESW-AB 123 (E/H-Kennzeichen möglich)</p>
+            <p id="vehicle-plate-hint" class="booking-hint">Format: Ort-Buchstaben Zahl, z. B. ESW-AB 123 oder ESW-AB 1234 (E/H-Kennzeichen möglich)</p>
             <p v-if="errors.vehicle_plate" id="vehicle-plate-error" class="booking-error">{{ errors.vehicle_plate }}</p>
         </div>
 

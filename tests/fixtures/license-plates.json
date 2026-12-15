@@ -10,7 +10,9 @@
         "HB-OL 42H": "HB-OL 42H",
         "MÜ-Z 77": "MÜ-Z 77",
         "BAB123": "BAB123",
-        "LÖ-AB 1234": "LÖ-AB 1234"
+        "LÖ-AB 1234": "LÖ-AB 1234",
+        "ESW-AB 1234": "ESW-AB 1234",
+        "esw ab 1234e": "ESW-AB 1234E"
     },
     "invalid": [
         "",
@@ -22,7 +24,6 @@
         "ESW-ABC 1",
         "ESW-AB 1X",
         "ESW-AB 1234E5",
-        "ESW-AB 1234",
         "123-AB 1",
         "ES W-A 1"
     ]

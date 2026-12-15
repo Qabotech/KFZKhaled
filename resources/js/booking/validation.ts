@@ -35,9 +35,6 @@ function parsePlate(value: string): [string, string, string, string, string] | n
         return null;
     }
     const [, district = '', separator = '', letters = '', number = '', suffix = ''] = m;
-    if ([...(district + letters + number)].length > 8) {
-        return null;
-    }
     return [district, separator, letters, number, suffix];
 }
 

@@ -8,8 +8,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 /**
  * German licence plate (Kennzeichen): district (1–3 letters, incl. umlauts),
  * recognition letters (1–2), number (1–4 digits, no leading zero), optional
- * E (electric) or H (historic) suffix. At most 8 characters without
- * separators and suffix.
+ * E (electric) or H (historic) suffix. The official limit of 8 characters in
+ * total is deliberately not enforced, so "ESW-AB 1234" is accepted. Longest
+ * normalized form: 12 characters ("ESW-AB 1234E") = appointments.vehicle_plate.
  *
  * Keep PATTERN in sync with resources/js/booking/validation.ts
  * (checked by tests/Unit/GermanLicensePlateTest.php).
@@ -54,10 +55,6 @@ final class GermanLicensePlate implements ValidationRule
         $clean = self::clean($value);
 
         if (! preg_match('/'.self::PATTERN.'/u', $clean, $m)) {
-            return null;
-        }
-
-        if (mb_strlen($m[1].$m[3].$m[4]) > 8) {
             return null;
         }
 
