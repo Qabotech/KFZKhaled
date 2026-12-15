@@ -229,4 +229,19 @@ class SlotEngineTest extends TestCase
         $this->assertSame(0, $this->engine->durationFor([$inactive->id]));
         $this->assertSame(0, $this->engine->durationFor([]));
     }
+
+    public function test_earliest_time_limits_online_slots_but_not_the_opening_hours(): void
+    {
+        config(['shop.booking.earliest_time' => '11:00']);
+
+        $this->assertSame('11:00', $this->times('2027-03-18', 60)[0]); // Thursday, open from 09:00
+        $this->assertSame(['11:00', '11:30', '15:00'], array_slice($this->times('2027-03-19', 60), 0, 3)); // Friday
+        $this->assertSame('11:00', $this->times('2027-03-20', 60)[0]); // Saturday, open from 10:00
+
+        // The server refuses earlier starts too, not only the calendar.
+        $this->assertFalse($this->engine->isBookable(CarbonImmutable::parse('2027-03-18 10:30', 'Europe/Berlin'), 60));
+        $this->assertTrue($this->engine->isBookable(CarbonImmutable::parse('2027-03-18 11:00', 'Europe/Berlin'), 60));
+
+        $this->getJson('/api/opening-hours')->assertJsonPath('weekly.4', [['09:00', '19:00']]);
+    }
 }

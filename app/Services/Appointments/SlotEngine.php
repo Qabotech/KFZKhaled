@@ -15,7 +15,8 @@ use Carbon\CarbonImmutable;
  * config('shop.opening_hours')) on a fixed grid
  * (shop.booking.slot_step_minutes). A slot is offered only if the whole
  * appointment fits inside ONE opening interval (e.g. not across the
- * Friday lunch break). It is available if it lies after the lead time, no
+ * Friday lunch break) and it does not start before
+ * shop.booking.earliest_time. It is available if it lies after the lead time, no
  * blocked slot overlaps it and fewer than shop.booking.capacity blocking
  * appointments overlap it.
  *
@@ -122,6 +123,7 @@ final class SlotEngine
         $earliest = CarbonImmutable::now($this->timezone())->addMinutes((int) config('shop.booking.min_lead_minutes'));
         $capacity = (int) config('shop.booking.capacity');
         $step = $this->step();
+        $earliestTime = (string) config('shop.booking.earliest_time'); // '' = no limit
         $slots = [];
 
         foreach ($intervals as [$open, $close]) {
@@ -130,6 +132,10 @@ final class SlotEngine
 
             for ($start = $opensAt; $start->addMinutes($durationMinutes) <= $closesAt; $start = $start->addMinutes($step)) {
                 $label = $start->format('H:i');
+
+                if ($label < $earliestTime) {
+                    continue;
+                }
 
                 if (isset($slots[$label])) {
                     continue; // repeated wall-clock time on a fall-back DST day

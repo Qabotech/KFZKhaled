@@ -8,6 +8,9 @@
         Gelten für die Online-Terminbuchung und werden auf der Startseite angezeigt.
         Für einzelne Tage (Urlaub, Feiertage) bitte <a href="{{ route('admin.blocked-slots.index') }}">Sperrzeiten</a> verwenden.
         Bereits gebuchte Termine bleiben bei Änderungen bestehen.
+        @if (config('shop.booking.earliest_time'))
+            Online-Termine beginnen frühestens um <strong>{{ config('shop.booking.earliest_time') }} Uhr</strong>, auch wenn die Werkstatt früher öffnet.
+        @endif
     </p>
     @if ($source === 'config')
         <p class="admin-muted">Derzeit gelten die Standard-Öffnungszeiten. Mit „Speichern“ werden sie hier verwaltet.</p>

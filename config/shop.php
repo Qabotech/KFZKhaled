@@ -50,6 +50,9 @@ return [
     'booking' => [
         'slot_step_minutes' => 30,
         'min_lead_minutes' => 120,
+        // Earliest start of an online appointment (HH:MM, every day), independent
+        // of the opening hours shown on the website. Empty: from opening time.
+        'earliest_time' => env('SHOP_BOOKING_EARLIEST_TIME', '11:00'),
         'horizon_days' => 60,
         // Number of appointments that may overlap (workshop capacity).
         'capacity' => 1,
