@@ -5,18 +5,16 @@ namespace App\Services\Appointments;
 use App\Models\Appointment;
 use App\Models\BlockedSlot;
 use App\Models\Service;
-use App\Services\OpeningHours\OpeningHours;
 use Carbon\CarbonImmutable;
 
 /**
  * Computes bookable time slots for the single shop location.
  *
- * Slots come from OpeningHours::weekly() (set in the admin, else
- * config('shop.opening_hours')) on a fixed grid
+ * Slots come from BookingHours::weekly() (set in the admin under
+ * "Terminzeiten", else derived from the opening hours) on a fixed grid
  * (shop.booking.slot_step_minutes). A slot is offered only if the whole
- * appointment fits inside ONE opening interval (e.g. not across the
- * Friday lunch break) and it does not start before
- * shop.booking.earliest_time. It is available if it lies after the lead time, no
+ * appointment fits inside ONE interval (e.g. not across the Friday lunch
+ * break). It is available if it lies after the lead time, no
  * blocked slot overlaps it and fewer than shop.booking.capacity blocking
  * appointments overlap it.
  *
@@ -119,11 +117,10 @@ final class SlotEngine
             return [];
         }
 
-        $intervals = app(OpeningHours::class)->weekly()[$day->isoWeekday()] ?? [];
+        $intervals = app(BookingHours::class)->weekly()[$day->isoWeekday()] ?? [];
         $earliest = CarbonImmutable::now($this->timezone())->addMinutes((int) config('shop.booking.min_lead_minutes'));
         $capacity = (int) config('shop.booking.capacity');
         $step = $this->step();
-        $earliestTime = (string) config('shop.booking.earliest_time'); // '' = no limit
         $slots = [];
 
         foreach ($intervals as [$open, $close]) {
@@ -132,10 +129,6 @@ final class SlotEngine
 
             for ($start = $opensAt; $start->addMinutes($durationMinutes) <= $closesAt; $start = $start->addMinutes($step)) {
                 $label = $start->format('H:i');
-
-                if ($label < $earliestTime) {
-                    continue;
-                }
 
                 if (isset($slots[$label])) {
                     continue; // repeated wall-clock time on a fall-back DST day
