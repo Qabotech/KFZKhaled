@@ -244,4 +244,16 @@ class SlotEngineTest extends TestCase
 
         $this->getJson('/api/opening-hours')->assertJsonPath('weekly.4', [['09:00', '19:00']]);
     }
+
+    public function test_two_hour_grid_offers_appointments_every_two_hours(): void
+    {
+        config(['shop.booking.slot_step_minutes' => 120, 'shop.booking.earliest_time' => '11:00']);
+        $service = Service::factory()->create(['duration_minutes' => 45]);
+        $duration = $this->engine->durationFor([$service->id]);
+
+        $this->assertSame(120, $duration); // a 45-minute job blocks the whole two hours
+        $this->assertSame(['11:00', '13:00', '15:00', '17:00'], $this->times('2027-03-18', $duration)); // Thursday 09–19
+        $this->assertSame(['15:00', '17:00'], $this->times('2027-03-19', $duration)); // Friday: 11–13 does not fit before 12:30
+        $this->assertFalse($this->engine->isBookable(CarbonImmutable::parse('2027-03-18 12:00', 'Europe/Berlin'), $duration));
+    }
 }

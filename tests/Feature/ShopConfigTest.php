@@ -31,7 +31,8 @@ class ShopConfigTest extends TestCase
 
         $this->assertSame('Europe/Berlin', config('shop.timezone'));
         $this->assertGreaterThan(0, $booking['slot_step_minutes']);
-        $this->assertSame(0, 60 % $booking['slot_step_minutes'], 'Step must divide an hour');
+        $step = $booking['slot_step_minutes'];
+        $this->assertTrue(60 % $step === 0 || $step % 60 === 0, 'Step must divide an hour or be whole hours');
         $this->assertGreaterThanOrEqual(1, $booking['capacity']);
         $this->assertGreaterThan(0, $booking['horizon_days']);
         $this->assertSame(12, $booking['retention_months']);

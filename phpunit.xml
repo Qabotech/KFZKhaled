@@ -25,6 +25,8 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <!-- No limit by default in tests; SlotEngineTest sets it explicitly. -->
         <env name="SHOP_BOOKING_EARLIEST_TIME" value=""/>
+        <!-- Tests were written for the 30-minute grid; SlotEngineTest covers 120. -->
+        <env name="SHOP_BOOKING_SLOT_STEP_MINUTES" value="30"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

@@ -48,7 +48,9 @@ return [
     ],
 
     'booking' => [
-        'slot_step_minutes' => 30,
+        // Grid for start times and booked blocks: 120 = appointments every two
+        // hours (11:00, 13:00, …); each booking is rounded up to whole blocks.
+        'slot_step_minutes' => (int) env('SHOP_BOOKING_SLOT_STEP_MINUTES', 120),
         'min_lead_minutes' => 120,
         // Default until times are set in /admin/terminzeiten: online appointments
         // within the opening hours, starting at this time (HH:MM). Empty: no limit.
