@@ -74,6 +74,9 @@
                             <td>
                                 <strong>{{ $appointment->vehicle_plate }}</strong><br>
                                 {{ trim($appointment->vehicle_make.' '.$appointment->vehicle_model) }}
+                                @if ($appointment->vehicle_mileage !== null)
+                                    <br>{{ $appointment->mileageLabel() }}
+                                @endif
                                 @if ($appointment->vehicle_registration_path)
                                     <div class="admin-registration">
                                         @if ($viewer = $appointment->vehicleRegistrationViewer())

@@ -24,6 +24,7 @@ class AppointmentFactory extends Factory
             'vehicle_plate' => 'ESW-AB 123',
             'vehicle_make' => 'VW',
             'vehicle_model' => 'Golf',
+            'vehicle_mileage' => null,
             'notes' => null,
             'starts_at' => $start,
             'ends_at' => $start->addHour(),

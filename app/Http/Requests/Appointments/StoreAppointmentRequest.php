@@ -13,6 +13,10 @@ use Illuminate\Validation\Rule;
  */
 class StoreAppointmentRequest extends FormRequest
 {
+    public const MAX_MILEAGE = 2_000_000;
+
+    public const MILEAGE_MESSAGE = 'Bitte geben Sie den Kilometerstand als ganze Zahl ein (z. B. 123456).';
+
     public const PHONE_PATTERN = '/^[+0-9 ()\/-]{6,40}$/';
 
     /** Fahrzeugschein upload: allowed extensions and max size in KB (mirror in validation.ts). */
@@ -36,6 +40,10 @@ class StoreAppointmentRequest extends FormRequest
             }
         }
 
+        if (is_string($this->input('vehicle_mileage'))) {
+            $trimmed['vehicle_mileage'] = self::normalizeMileage($this->input('vehicle_mileage'));
+        }
+
         if (is_string($this->input('vehicle_plate'))) {
             $trimmed['vehicle_plate'] = GermanLicensePlate::normalize($this->input('vehicle_plate'));
         }
@@ -51,6 +59,7 @@ class StoreAppointmentRequest extends FormRequest
             'vehicle_plate' => ['required', 'string', 'max:15', new GermanLicensePlate],
             'vehicle_make' => ['required', 'string', 'max:60'],
             'vehicle_model' => ['nullable', 'string', 'max:60'],
+            'vehicle_mileage' => ['nullable', 'integer', 'min:0', 'max:'.self::MAX_MILEAGE],
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'customer_name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email:rfc', 'max:190'],
@@ -71,6 +80,9 @@ class StoreAppointmentRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'vehicle_mileage.integer' => self::MILEAGE_MESSAGE,
+            'vehicle_mileage.min' => self::MILEAGE_MESSAGE,
+            'vehicle_mileage.max' => 'Der Kilometerstand darf höchstens 2.000.000 km betragen.',
             'services.required' => 'Bitte wählen Sie mindestens eine Leistung aus.',
             'services.min' => 'Bitte wählen Sie mindestens eine Leistung aus.',
             'services.max' => 'Bitte wählen Sie höchstens :max Leistungen aus.',
@@ -104,12 +116,26 @@ class StoreAppointmentRequest extends FormRequest
             'vehicle_plate' => 'Kennzeichen',
             'vehicle_make' => 'Marke',
             'vehicle_model' => 'Modell',
+            'vehicle_mileage' => 'Kilometerstand',
             'customer_name' => 'Name',
             'email' => 'E-Mail-Adresse',
             'phone' => 'Telefonnummer',
             'notes' => 'Anmerkungen',
             'website' => 'Website',
         ];
+    }
+
+    /**
+     * "123.456 km", "123 456" → "123456" (thousands separators, spaces and a
+     * trailing "km" removed). Empty → null. Anything else is left for the
+     * integer rule. Client-side mirror: normalizeMileage() in validation.ts.
+     */
+    public static function normalizeMileage(string $value): ?string
+    {
+        $value = preg_replace('/\s*km\.?$/iu', '', trim($value));
+        $value = preg_replace('/[\s.\x{00A0}\x{202F}]/u', '', $value);
+
+        return $value === '' ? null : $value;
     }
 
     /** True if the honeypot was filled (bot). */

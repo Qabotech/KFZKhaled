@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useBooking } from '../useBooking';
 import { formatDuration, formatLongDate, formatPrice } from '../format';
 import type { FieldErrors } from '../types';
+import { normalizeMileage } from '../validation';
 
 defineProps<{ errors: FieldErrors }>();
 
 const { state, config, selectedServices, totalMinutes } = useBooking();
+
+const mileageLabel = computed(() => {
+    const km = normalizeMileage(state.vehicle.mileage);
+    return km === '' ? '' : `${Number(km).toLocaleString('de-DE')} km`;
+});
 
 /*
  * Optional Cloudflare Turnstile (off by default). The script is loaded only
@@ -88,6 +94,9 @@ onBeforeUnmount(() => {
                 <dt>Fahrzeug</dt>
                 <dd>
                     {{ state.vehicle.plate }} · {{ [state.vehicle.make, state.vehicle.model].filter(Boolean).join(' ') }}
+                    <template v-if="mileageLabel">
+                        <br>Kilometerstand: {{ mileageLabel }}
+                    </template>
                     <template v-if="state.vehicleRegistration">
                         <br><span class="booking-hint">Fahrzeugschein: {{ state.vehicleRegistration.name }}</span>
                     </template>

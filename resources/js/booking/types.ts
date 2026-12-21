@@ -48,6 +48,8 @@ export interface BookingPayload {
     vehicle_plate: string;
     vehicle_make: string;
     vehicle_model: string;
+    /** Digits only after normalizeMileage(); empty = not given. */
+    vehicle_mileage: string;
     starts_at: string;
     customer_name: string;
     email: string;

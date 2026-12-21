@@ -22,7 +22,8 @@ final class AppointmentController extends Controller
 
         return response()->json([
             'appointments' => $customer->appointments()->get()->map(fn (Appointment $appointment): array => $appointment->toRecap() + [
-                'vehicle' => trim("{$appointment->vehicle_plate} · {$appointment->vehicle_make} {$appointment->vehicle_model}"),
+                'vehicle' => trim("{$appointment->vehicle_plate} · {$appointment->vehicle_make} {$appointment->vehicle_model}")
+                    .($appointment->vehicle_mileage !== null ? ' · '.$appointment->mileageLabel() : ''),
                 'cancelUrl' => $appointment->cancellationError() === null
                     ? route('appointments.cancel.show', $appointment->cancellation_token, absolute: false)
                     : null,

@@ -1,6 +1,6 @@
 import { computed, reactive } from 'vue';
 import type { BookingPayload, BookingResult, BootstrapData } from './types';
-import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle } from './validation';
+import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle, normalizeMileage } from './validation';
 
 /**
  * Wizard state: one module-level reactive object (no Pinia), so it survives
@@ -22,7 +22,7 @@ export const LAST_STEP = STEPS.length; // 1-based; confirmation
 function initialState() {
     return {
         serviceIds: [] as number[],
-        vehicle: { plate: '', make: '', model: '' },
+        vehicle: { plate: '', make: '', model: '', mileage: '' },
         date: null as string | null,
         time: null as string | null,
         contact: { name: '', email: '', phone: '', notes: '', privacy: false },
@@ -79,6 +79,7 @@ function payload(): BookingPayload {
         vehicle_plate: state.vehicle.plate,
         vehicle_make: state.vehicle.make,
         vehicle_model: state.vehicle.model,
+        vehicle_mileage: normalizeMileage(state.vehicle.mileage),
         starts_at: `${state.date}T${state.time}`,
         customer_name: state.contact.name,
         email: state.contact.email,

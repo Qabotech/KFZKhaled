@@ -81,6 +81,7 @@ const FIELD_STEP: Record<string, number> = {
     vehicle_plate: 2,
     vehicle_make: 2,
     vehicle_model: 2,
+    vehicle_mileage: 2,
     starts_at: 3,
     customer_name: 4,
     email: 4,

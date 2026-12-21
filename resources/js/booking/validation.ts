@@ -56,7 +56,17 @@ export function validateServices(serviceIds: number[]): FieldErrors {
     return serviceIds.length === 0 ? { services: 'Bitte wählen Sie mindestens eine Leistung aus.' } : {};
 }
 
-export function validateVehicle(vehicle: { plate: string; make: string; model: string }): FieldErrors {
+export const MAX_MILEAGE = 2_000_000;
+
+/**
+ * "123.456 km", "123 456" → "123456"; mirror of
+ * StoreAppointmentRequest::normalizeMileage().
+ */
+export function normalizeMileage(value: string): string {
+    return value.trim().replace(/\s*km\.?$/i, '').replace(/[\s.\u00A0\u202F]/g, '');
+}
+
+export function validateVehicle(vehicle: { plate: string; make: string; model: string; mileage: string }): FieldErrors {
     const errors: FieldErrors = {};
     if (vehicle.plate.trim() === '') {
         errors.vehicle_plate = 'Bitte geben Sie Ihr Kennzeichen ein.';
@@ -70,6 +80,12 @@ export function validateVehicle(vehicle: { plate: string; make: string; model: s
     }
     if (vehicle.model.trim().length > 60) {
         errors.vehicle_model = 'Modell darf höchstens 60 Zeichen lang sein.';
+    }
+    const mileage = normalizeMileage(vehicle.mileage);
+    if (mileage !== '' && !/^\d+$/.test(mileage)) {
+        errors.vehicle_mileage = 'Bitte geben Sie den Kilometerstand als ganze Zahl ein (z. B. 123456).';
+    } else if (mileage !== '' && Number(mileage) > MAX_MILEAGE) {
+        errors.vehicle_mileage = 'Der Kilometerstand darf höchstens 2.000.000 km betragen.';
     }
     return errors;
 }

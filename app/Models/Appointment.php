@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
  * @property CarbonImmutable $starts_at UTC
  * @property CarbonImmutable $ends_at UTC
  * @property AppointmentStatus $status
+ * @property int|null $vehicle_mileage
  */
 class Appointment extends Model
 {
@@ -44,6 +45,7 @@ class Appointment extends Model
         'vehicle_plate',
         'vehicle_make',
         'vehicle_model',
+        'vehicle_mileage',
         'vehicle_registration_path',
         'notes',
         'starts_at',
@@ -76,7 +78,14 @@ class Appointment extends Model
             'ends_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
             'status' => AppointmentStatus::class,
+            'vehicle_mileage' => 'integer',
         ];
+    }
+
+    /** "123.456 km", or null when no Kilometerstand was given. */
+    public function mileageLabel(): ?string
+    {
+        return $this->vehicle_mileage === null ? null : number_format($this->vehicle_mileage, 0, ',', '.').' km';
     }
 
     public function services(): BelongsToMany

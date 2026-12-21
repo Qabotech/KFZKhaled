@@ -73,6 +73,9 @@
     <table>
         <tr><th>Kennzeichen</th><td>{{ $appointment->vehicle_plate }}</td></tr>
         <tr><th>Fahrzeug</th><td>{{ trim($appointment->vehicle_make.' '.$appointment->vehicle_model) }}</td></tr>
+        @if ($appointment->vehicle_mileage !== null)
+            <tr><th>Kilometerstand</th><td>{{ $appointment->mileageLabel() }}</td></tr>
+        @endif
     </table>
 
     <h2>Ihre Angaben</h2>

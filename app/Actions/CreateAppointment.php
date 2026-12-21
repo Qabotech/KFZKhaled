@@ -25,7 +25,7 @@ final class CreateAppointment
     public function __construct(private readonly SlotEngine $slots) {}
 
     /**
-     * @param  array{customer_name: string, email: string, phone: string, vehicle_plate: string, vehicle_make: string, vehicle_model?: ?string, notes?: ?string}  $data
+     * @param  array{customer_name: string, email: string, phone: string, vehicle_plate: string, vehicle_make: string, vehicle_model?: ?string, vehicle_mileage?: int|string|null, notes?: ?string}  $data
      * @param  list<int>  $serviceIds
      * @param  UploadedFile|null  $registration  optional Fahrzeugschein (stored on the private disk)
      * @return Appointment|null null if the slot is not (or no longer) available
@@ -84,6 +84,7 @@ final class CreateAppointment
                     'vehicle_plate' => $data['vehicle_plate'],
                     'vehicle_make' => $data['vehicle_make'],
                     'vehicle_model' => $data['vehicle_model'] ?? null,
+                    'vehicle_mileage' => isset($data['vehicle_mileage']) ? (int) $data['vehicle_mileage'] : null,
                     'vehicle_registration_path' => $registrationPath,
                     'notes' => $data['notes'] ?? null,
                     'starts_at' => $start->utc(),

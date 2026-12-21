@@ -14,6 +14,9 @@
 | Leistungen | {{ $appointment->services->pluck('name')->join(', ') }} |
 | Kennzeichen | {{ $appointment->vehicle_plate }} |
 | Fahrzeug | {{ trim($appointment->vehicle_make.' '.$appointment->vehicle_model) }} |
+@if ($appointment->vehicle_mileage !== null)
+| Kilometerstand | {{ $appointment->mileageLabel() }} |
+@endif
 @if ($hasRegistration)
 | Fahrzeugschein | im Anhang |
 @endif

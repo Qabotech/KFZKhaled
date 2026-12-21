@@ -70,5 +70,23 @@ function tidyPlate(): void {
             >
             <p v-if="errors.vehicle_model" id="vehicle-model-error" class="booking-error">{{ errors.vehicle_model }}</p>
         </div>
+
+        <div class="booking-field">
+            <label for="vehicle-mileage" class="booking-label">Kilometerstand <span class="booking-optional">(optional)</span></label>
+            <input
+                id="vehicle-mileage"
+                v-model="state.vehicle.mileage"
+                class="booking-input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="15"
+                placeholder="z. B. 123456"
+                :aria-invalid="errors.vehicle_mileage ? 'true' : undefined"
+                aria-describedby="vehicle-mileage-hint vehicle-mileage-error"
+            >
+            <p id="vehicle-mileage-hint" class="booking-hint">Ungefährer Stand in km genügt.</p>
+            <p v-if="errors.vehicle_mileage" id="vehicle-mileage-error" class="booking-error">{{ errors.vehicle_mileage }}</p>
+        </div>
     </fieldset>
 </template>

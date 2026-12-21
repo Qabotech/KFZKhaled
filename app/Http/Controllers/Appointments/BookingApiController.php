@@ -90,7 +90,7 @@ final class BookingApiController extends Controller
         }
 
         $appointment = $create->handle(
-            $request->safe()->only(['customer_name', 'email', 'phone', 'vehicle_plate', 'vehicle_make', 'vehicle_model', 'notes']),
+            $request->safe()->only(['customer_name', 'email', 'phone', 'vehicle_plate', 'vehicle_make', 'vehicle_model', 'vehicle_mileage', 'notes']),
             $request->serviceIds(),
             $request->localStart(),
             $request->ip(),

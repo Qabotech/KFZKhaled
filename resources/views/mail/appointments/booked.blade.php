@@ -18,6 +18,9 @@ vielen Dank für Ihre Buchung. Ihr Termin ist bestätigt.
 | Buchungsnummer | {{ $appointment->reference }} |
 | Leistungen | {{ $appointment->services->pluck('name')->join(', ') }} |
 | Fahrzeug | {{ $appointment->vehicle_plate }} · {{ trim($appointment->vehicle_make.' '.$appointment->vehicle_model) }} |
+@if ($appointment->vehicle_mileage !== null)
+| Kilometerstand | {{ $appointment->mileageLabel() }} |
+@endif
 </x-mail::table>
 
 **So finden Sie uns:**<br>
