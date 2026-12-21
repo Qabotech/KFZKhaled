@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Online booking times edited in /admin/terminzeiten (booking-hours.json). */
+/** Fixed start times for online bookings, /admin/terminzeiten (booking-times.json). */
 class BookingHoursTest extends TestCase
 {
     use RefreshDatabase;
@@ -22,6 +22,7 @@ class BookingHoursTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         Storage::fake(BookingHours::DISK);
+        config(['shop.booking.slot_step_minutes' => 120]);
         CarbonImmutable::setTestNow(CarbonImmutable::parse('2027-03-17 08:00', 'Europe/Berlin')); // Wednesday
     }
 
@@ -31,15 +32,13 @@ class BookingHoursTest extends TestCase
         parent::tearDown();
     }
 
-    /** Form payload: every day 11:00–17:00 unless overridden. */
+    /** Khaled's plan from 21.12.2026. */
     private function form(array $overrides = []): array
     {
-        $days = [];
-        foreach (range(1, 7) as $day) {
-            $days[$day] = ['closed' => '0', 'ranges' => [['open' => '11:00', 'close' => '17:00'], ['open' => '', 'close' => '']]];
-        }
-
-        return ['days' => array_replace($days, $overrides)];
+        return ['days' => array_replace([
+            1 => '10, 14, 16, 18', 2 => '10:00, 14:00, 16:00, 18:00', 3 => '10 14 16 18', 4 => '10:00;14:00;16:00;18:00',
+            5 => '10:00, 15:00, 18:00', 6 => '11:00, 12:00, 15:00', 7 => '',
+        ], $overrides)];
     }
 
     /** Fresh instance, as in a new request. */
@@ -51,26 +50,27 @@ class BookingHoursTest extends TestCase
         return app(BookingHours::class);
     }
 
-    /** @return list<string> */
-    private function bookableTimes(string $date): array
+    /** @return array<string, bool> time => available */
+    private function slots(string $date): array
     {
         $this->hours();
         $service = Service::query()->first() ?? Service::factory()->create(['duration_minutes' => 60]);
+        $slots = $this->getJson("/api/appointments/slots?date={$date}&services[]={$service->id}")->assertOk()->json('slots');
 
-        return array_column($this->getJson("/api/appointments/slots?date={$date}&services[]={$service->id}")->assertOk()->json('slots'), 'time');
+        return array_column($slots, 'available', 'time');
     }
 
     public function test_default_is_the_opening_hours_from_the_earliest_time_on(): void
     {
-        $this->assertSame(config('shop.opening_hours'), $this->hours()->weekly());
-
-        config(['shop.booking.earliest_time' => '13:00']);
+        config(['shop.booking.earliest_time' => '11:00']);
         $hours = $this->hours();
 
         $this->assertSame('default', $hours->source());
-        $this->assertSame([['13:00', '19:00']], $hours->weekly()[1]);
-        $this->assertSame([['15:00', '19:00']], $hours->weekly()[5]); // Friday morning is gone
-        $this->assertSame([], $hours->weekly()[7]);
+        $this->assertNull($hours->startTimes());
+        $this->assertSame([['11:00', '19:00']], $hours->weekly()[1]);
+        $this->assertSame([['11:00', '12:30'], ['15:00', '19:00']], $hours->weekly()[5]);
+        $this->assertSame(['11:00', '13:00', '15:00', '17:00'], $hours->defaultStartTimes(120)[1]);
+        $this->assertSame(['11:00', '13:00', '15:00', '17:00'], array_keys($this->slots('2027-03-18')));
     }
 
     public function test_page_requires_login(): void
@@ -82,59 +82,57 @@ class BookingHoursTest extends TestCase
         Storage::disk(BookingHours::DISK)->assertMissing(BookingHours::FILE);
     }
 
-    public function test_admin_sets_times_independent_of_the_opening_hours(): void
+    public function test_admin_sets_fixed_start_times_per_weekday(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->get('/admin/terminzeiten')->assertOk()->assertSee('Keine Termine')->assertSee('Montag – Donnerstag: 09:00 – 19:00');
+        $this->get('/admin/terminzeiten')->assertOk()->assertSee('Jede Buchung belegt 2 Stunden');
 
-        $this->put('/admin/terminzeiten', $this->form([
-            4 => ['closed' => '0', 'ranges' => [['open' => '07:00', 'close' => '09:00'], ['open' => '19:00', 'close' => '21:00']]],
-            5 => ['closed' => '1', 'ranges' => [['open' => '11:00', 'close' => '17:00']]],
-        ]))->assertRedirect('/admin/terminzeiten')->assertSessionHas('status', 'Terminzeiten gespeichert.');
+        $this->put('/admin/terminzeiten', $this->form())
+            ->assertRedirect('/admin/terminzeiten')->assertSessionHas('status', 'Terminzeiten gespeichert.');
 
-        $this->assertSame('admin', $this->hours()->source());
-        $this->assertSame(['07:00', '07:30', '08:00', '19:00', '19:30', '20:00'], $this->bookableTimes('2027-03-18')); // Thursday
-        $this->assertSame([], $this->bookableTimes('2027-03-19')); // Friday: open, but no appointments
-        $this->assertSame('11:00', $this->bookableTimes('2027-03-21')[0]); // Sunday: closed, but appointments
+        $this->assertSame(['10:00', '14:00', '16:00', '18:00'], $this->hours()->startTimes()[1]);
+        $this->assertSame(['10:00', '14:00', '16:00', '18:00'], array_keys($this->slots('2027-03-18'))); // Thursday
+        $this->assertSame(['10:00', '15:00', '18:00'], array_keys($this->slots('2027-03-19'))); // Friday
+        $this->assertSame(['11:00', '12:00', '15:00'], array_keys($this->slots('2027-03-20'))); // Saturday
+        $this->assertSame([], $this->slots('2027-03-21')); // Sunday
 
-        $this->getJson('/api/opening-hours')->assertJsonPath('weekly', json_decode(json_encode(config('shop.opening_hours')), true));
+        $this->get('/admin/terminzeiten')->assertSee('value="10:00, 15:00, 18:00"', false);
+        $this->getJson('/api/opening-hours')->assertJsonPath('weekly.5', [['09:00', '12:30'], ['15:00', '19:00']]);
     }
 
-    public function test_changing_the_opening_hours_keeps_saved_booking_times(): void
+    public function test_a_booking_blocks_two_hours_so_overlapping_times_are_taken(): void
     {
         $this->actingAs(User::factory()->create());
         $this->put('/admin/terminzeiten', $this->form());
+        Appointment::factory()->at('2027-03-20 11:00', 120)->create(); // 11:00–13:00, as a real two-hour booking
 
-        $closed = array_fill_keys(range(1, 7), ['closed' => '1']);
-        $this->put('/admin/oeffnungszeiten', ['days' => $closed])->assertSessionHasNoErrors();
-
-        $this->assertSame([['11:00', '17:00']], $this->hours()->weekly()[1]);
+        $saturday = $this->slots('2027-03-20');
+        $this->assertFalse($saturday['11:00']);
+        $this->assertFalse($saturday['12:00']);
+        $this->assertTrue($saturday['15:00']);
     }
 
-    public function test_invalid_input_is_rejected_in_german(): void
+    public function test_invalid_times_are_rejected_in_german(): void
     {
         $this->actingAs(User::factory()->create());
 
-        $this->put('/admin/terminzeiten', $this->form([
-            1 => ['closed' => '0', 'ranges' => [['open' => '17:00', 'close' => '11:00']]],
-            2 => ['closed' => '0', 'ranges' => [['open' => '', 'close' => '']]],
-        ]))->assertSessionHasErrors([
-            'days.1.ranges.0' => 'Montag: Das Ende muss nach dem Beginn liegen.',
-            'days.2' => 'Dienstag: Bitte Terminzeiten eintragen oder „Keine Termine“ wählen.',
+        $this->put('/admin/terminzeiten', $this->form([2 => '10:00, abends', 3 => '25:00']))->assertSessionHasErrors([
+            'days.2' => 'Dienstag: „abends“ ist keine gültige Uhrzeit (z. B. 10:00).',
+            'days.3' => 'Mittwoch: „25:00“ ist keine gültige Uhrzeit (z. B. 10:00).',
         ]);
 
         $this->assertSame('default', $this->hours()->source());
     }
 
-    public function test_saving_reports_booked_appointments_outside_the_new_times_and_keeps_them(): void
+    public function test_saving_reports_booked_appointments_at_other_times_and_keeps_them(): void
     {
         $this->actingAs(User::factory()->create());
-        $outside = Appointment::factory()->at('2027-03-18 09:00')->create();
+        $other = Appointment::factory()->at('2027-03-18 11:30')->create();
 
         $this->put('/admin/terminzeiten', $this->form())
-            ->assertSessionHas('status', fn (string $s): bool => str_contains($s, 'außerhalb der neuen Terminzeiten') && str_contains($s, $outside->reference));
+            ->assertSessionHas('status', fn (string $s): bool => str_contains($s, 'NICHT storniert') && str_contains($s, $other->reference));
 
-        $this->assertModelExists($outside);
+        $this->assertModelExists($other);
     }
 
     public function test_reset_and_damaged_file_fall_back_to_the_default(): void
@@ -144,7 +142,7 @@ class BookingHoursTest extends TestCase
         $this->delete('/admin/terminzeiten')->assertSessionHas('status', 'Standard-Terminzeiten wiederhergestellt.');
         $this->assertSame('default', $this->hours()->source());
 
-        Storage::disk(BookingHours::DISK)->put(BookingHours::FILE, '{"1":[["11:00"');
-        $this->assertSame(config('shop.opening_hours'), $this->hours()->weekly());
+        Storage::disk(BookingHours::DISK)->put(BookingHours::FILE, '{"1":["18:00","10:00"]}');
+        $this->assertNull($this->hours()->startTimes());
     }
 }

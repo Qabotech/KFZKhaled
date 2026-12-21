@@ -10,11 +10,11 @@ use Carbon\CarbonImmutable;
 /**
  * Computes bookable time slots for the single shop location.
  *
- * Slots come from BookingHours::weekly() (set in the admin under
- * "Terminzeiten", else derived from the opening hours) on a fixed grid
- * (shop.booking.slot_step_minutes). A slot is offered only if the whole
- * appointment fits inside ONE interval (e.g. not across the Friday lunch
- * break). It is available if it lies after the lead time, no
+ * Slots are the fixed start times from the admin ("Terminzeiten",
+ * BookingHours::startTimes()); otherwise BookingHours::weekly() intervals on a
+ * fixed grid (shop.booking.slot_step_minutes), where the whole appointment
+ * must fit inside ONE interval (e.g. not across the Friday lunch break).
+ * A slot is available if it lies after the lead time, no
  * blocked slot overlaps it and fewer than shop.booking.capacity blocking
  * appointments overlap it.
  *
@@ -117,30 +117,47 @@ final class SlotEngine
             return [];
         }
 
-        $intervals = app(BookingHours::class)->weekly()[$day->isoWeekday()] ?? [];
+        $bookingHours = app(BookingHours::class);
+        $startTimes = $bookingHours->startTimes();
         $earliest = CarbonImmutable::now($this->timezone())->addMinutes((int) config('shop.booking.min_lead_minutes'));
         $capacity = (int) config('shop.booking.capacity');
         $step = $this->step();
         $slots = [];
 
-        foreach ($intervals as [$open, $close]) {
+        $addSlot = function (CarbonImmutable $start) use (&$slots, $durationMinutes, $earliest, $busy, $capacity): void {
+            $label = $start->format('H:i');
+
+            if (isset($slots[$label])) {
+                return; // repeated wall-clock time on a fall-back DST day
+            }
+
+            $end = $start->addMinutes($durationMinutes);
+            $slots[$label] = [
+                'time' => $label,
+                'available' => $start >= $earliest
+                    && $this->countOverlaps($busy['blocks'], $start, $end) === 0
+                    && $this->countOverlaps($busy['appointments'], $start, $end) < $capacity,
+            ];
+        };
+
+        if ($startTimes !== null) {
+            // Fixed start times from the admin; the booking blocks its duration from there.
+            foreach ($startTimes[$day->isoWeekday()] ?? [] as $time) {
+                $start = $day->setTimeFromTimeString($time);
+                if ($start->format('H:i') === $time) { // skipped on a spring-forward DST day
+                    $addSlot($start);
+                }
+            }
+
+            return array_values($slots);
+        }
+
+        foreach ($bookingHours->weekly()[$day->isoWeekday()] ?? [] as [$open, $close]) {
             $opensAt = $day->setTimeFromTimeString($open);
             $closesAt = $day->setTimeFromTimeString($close);
 
             for ($start = $opensAt; $start->addMinutes($durationMinutes) <= $closesAt; $start = $start->addMinutes($step)) {
-                $label = $start->format('H:i');
-
-                if (isset($slots[$label])) {
-                    continue; // repeated wall-clock time on a fall-back DST day
-                }
-
-                $end = $start->addMinutes($durationMinutes);
-                $slots[$label] = [
-                    'time' => $label,
-                    'available' => $start >= $earliest
-                        && $this->countOverlaps($busy['blocks'], $start, $end) === 0
-                        && $this->countOverlaps($busy['appointments'], $start, $end) < $capacity,
-                ];
+                $addSlot($start);
             }
         }
 

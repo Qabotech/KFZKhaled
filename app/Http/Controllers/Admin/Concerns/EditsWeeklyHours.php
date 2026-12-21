@@ -11,7 +11,7 @@ use Illuminate\Validation\Validator;
 
 /**
  * Weekly schedule form (resources/views/admin/partials/week-table.blade.php),
- * shared by the opening hours and the online booking hours.
+ * used by the opening hours.
  */
 trait EditsWeeklyHours
 {

@@ -515,6 +515,11 @@ a.admin-button--primary:hover  {
     opacity: 0.35;
 }
 
+.admin-hours__times {
+    width: 100%;
+    min-width: 16rem;
+}
+
 .admin-hours__reset {
     margin-top: 1rem;
 }
