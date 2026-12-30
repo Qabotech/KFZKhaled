@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
-/** Optional Fahrzeugschein upload in booking step 4 (Kontakt). */
+/** Fahrzeugschein upload in booking step 4 (Kontakt); required unless switched off. */
 class VehicleRegistrationUploadTest extends TestCase
 {
     use RefreshDatabase;
@@ -200,5 +200,21 @@ class VehicleRegistrationUploadTest extends TestCase
 
         $this->assertModelMissing($appointment);
         $this->assertSame([], $this->storedFiles());
+    }
+
+    public function test_upload_is_required_when_switched_on(): void
+    {
+        config(['shop.booking.registration_required' => true]);
+
+        $this->getJson('/api/appointments/bootstrap')->assertJsonPath('booking.registrationRequired', true);
+
+        $this->book(null)
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.vehicle_registration.0', 'Bitte laden Sie Ihren Fahrzeugschein hoch.');
+        $this->assertSame(0, Appointment::count());
+        Mail::assertNothingSent();
+
+        $this->book(UploadedFile::fake()->create('schein.pdf', 200, 'application/pdf'))->assertCreated();
+        $this->assertCount(1, $this->storedFiles());
     }
 }

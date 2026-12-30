@@ -65,8 +65,9 @@ class StoreAppointmentRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:190'],
             'phone' => ['required', 'string', 'regex:'.self::PHONE_PATTERN],
             'notes' => ['nullable', 'string', 'max:1000'],
-            // Optional photo/scan of the Fahrzeugschein (multipart requests only).
-            'vehicle_registration' => ['nullable', 'file', 'mimes:'.implode(',', self::REGISTRATION_MIMES), 'max:'.self::REGISTRATION_MAX_KB],
+            // Photo/scan of the Fahrzeugschein (multipart); required unless
+            // shop.booking.registration_required is off.
+            'vehicle_registration' => [config('shop.booking.registration_required') ? 'required' : 'nullable', 'file', 'mimes:'.implode(',', self::REGISTRATION_MIMES), 'max:'.self::REGISTRATION_MAX_KB],
             'privacy' => ['accepted'],
             // Honeypot: real users never see or fill this field.
             'website' => ['nullable', 'string', 'max:255'],
@@ -99,6 +100,7 @@ class StoreAppointmentRequest extends FormRequest
             'email.email' => 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
             'phone.required' => 'Bitte geben Sie Ihre Telefonnummer ein.',
             'phone.regex' => 'Bitte geben Sie eine gültige Telefonnummer ein.',
+            'vehicle_registration.required' => 'Bitte laden Sie Ihren Fahrzeugschein hoch.',
             'vehicle_registration.file' => 'Der Fahrzeugschein konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.',
             'vehicle_registration.uploaded' => 'Der Fahrzeugschein konnte nicht hochgeladen werden (höchstens 10 MB).',
             'vehicle_registration.mimes' => 'Bitte laden Sie den Fahrzeugschein als Foto (JPG, PNG, HEIC) oder PDF hoch.',

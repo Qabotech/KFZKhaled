@@ -43,6 +43,7 @@ final class BookingApiController extends Controller
             'booking' => [
                 'slotStepMinutes' => $shop['booking']['slot_step_minutes'],
                 'minLeadMinutes' => $shop['booking']['min_lead_minutes'],
+                'registrationRequired' => (bool) $shop['booking']['registration_required'],
                 'today' => $today->toDateString(),
                 'lastBookableDay' => $today->addDays($shop['booking']['horizon_days'])->toDateString(),
             ],

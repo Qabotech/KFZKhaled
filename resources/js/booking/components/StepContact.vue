@@ -7,10 +7,11 @@ import type { FieldErrors } from '../types';
 
 const props = defineProps<{ errors: FieldErrors }>();
 
-const { state } = useBooking();
+const { state, config } = useBooking();
+const registrationRequired = computed(() => config.data?.booking.registrationRequired ?? false);
 const { state: account, loadIfSession } = useAccount();
 
-/* Optional Fahrzeugschein upload. Phones offer camera or gallery via accept="image/*". */
+/* Fahrzeugschein upload (required unless switched off in config/shop.php). Phones offer camera or gallery via accept="image/*". */
 const fileInput = ref<HTMLInputElement | null>(null);
 const fileError = ref('');
 const registrationAccept = ['image/*', 'application/pdf', ...REGISTRATION_EXTENSIONS.map((ext) => `.${ext}`)].join(',');
@@ -121,7 +122,10 @@ onMounted(async () => {
         </div>
 
         <div class="booking-field booking-upload">
-            <label for="contact-registration" class="booking-label">Fahrzeugschein <span class="booking-optional">(optional)</span></label>
+            <label for="contact-registration" class="booking-label">Fahrzeugschein
+                <span v-if="registrationRequired" aria-hidden="true">*</span>
+                <span v-else class="booking-optional">(optional)</span>
+            </label>
             <p id="contact-registration-hint" class="booking-hint">
                 Foto oder Scan der Zulassungsbescheinigung Teil I, damit wir die passenden Teile vorab bestellen können.
                 JPG, PNG, HEIC oder PDF, höchstens 10 MB.
@@ -143,6 +147,7 @@ onMounted(async () => {
                 type="file"
                 name="vehicle_registration"
                 :accept="registrationAccept"
+                :aria-required="registrationRequired ? 'true' : undefined"
                 :aria-invalid="registrationError ? 'true' : undefined"
                 aria-describedby="contact-registration-hint contact-registration-error"
                 @change="onRegistrationChange"

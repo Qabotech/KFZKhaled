@@ -124,10 +124,10 @@ export function validateContact(contact: { name: string; email: string; phone: s
     return errors;
 }
 
-/** Optional Fahrzeugschein upload (step 4). */
-export function validateRegistration(file: File | null): FieldErrors {
+/** Fahrzeugschein upload (step 4); required when the shop config says so. */
+export function validateRegistration(file: File | null, required = false): FieldErrors {
     if (!file) {
-        return {};
+        return required ? { vehicle_registration: 'Bitte laden Sie Ihren Fahrzeugschein hoch.' } : {};
     }
     const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
     if (!REGISTRATION_EXTENSIONS.includes(extension)) {

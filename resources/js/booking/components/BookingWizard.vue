@@ -14,7 +14,7 @@ import StepConfirmation from './StepConfirmation.vue';
 
 const route = useRoute();
 const router = useRouter();
-const { state, maxReachableStep, payload, reset } = useBooking();
+const { state, config, maxReachableStep, payload, reset } = useBooking();
 
 const errors = ref<FieldErrors>({});
 const heading = ref<HTMLElement | null>(null);
@@ -35,7 +35,7 @@ const validators: Record<number, () => FieldErrors> = {
     1: () => validateServices(state.serviceIds),
     2: () => validateVehicle(state.vehicle),
     3: () => validateDateTime(state.date, state.time),
-    4: () => ({ ...validateContact(state.contact), ...validateRegistration(state.vehicleRegistration) }),
+    4: () => ({ ...validateContact(state.contact), ...validateRegistration(state.vehicleRegistration, config.data?.booking.registrationRequired ?? false) }),
 };
 
 /** Current step from ?schritt=N, so browser back/forward walks the steps. */

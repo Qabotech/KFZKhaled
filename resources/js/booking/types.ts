@@ -13,6 +13,8 @@ export interface Shop {
 export interface BookingLimits {
     slotStepMinutes: number;
     minLeadMinutes: number;
+    /** Fahrzeugschein upload required in step 4. */
+    registrationRequired: boolean;
     /** "YYYY-MM-DD" in the shop timezone. */
     today: string;
     lastBookableDay: string;

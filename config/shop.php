@@ -48,6 +48,8 @@ return [
     ],
 
     'booking' => [
+        // Online bookings need a photo/PDF of the Fahrzeugschein (step 4).
+        'registration_required' => (bool) env('SHOP_BOOKING_REGISTRATION_REQUIRED', true),
         // Grid for start times and booked blocks: 120 = appointments every two
         // hours (11:00, 13:00, …); each booking is rounded up to whole blocks.
         'slot_step_minutes' => (int) env('SHOP_BOOKING_SLOT_STEP_MINUTES', 120),

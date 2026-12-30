@@ -49,7 +49,7 @@ function stepIsValid(step: number): boolean {
         case 3:
             return Object.keys(validateDateTime(state.date, state.time)).length === 0;
         case 4:
-            return Object.keys({ ...validateContact(state.contact), ...validateRegistration(state.vehicleRegistration) }).length === 0;
+            return Object.keys({ ...validateContact(state.contact), ...validateRegistration(state.vehicleRegistration, config.data?.booking.registrationRequired ?? false) }).length === 0;
         default:
             return true;
     }
