@@ -1,6 +1,6 @@
 import { computed, reactive } from 'vue';
 import type { BookingPayload, BookingResult, BootstrapData } from './types';
-import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle, normalizeMileage } from './validation';
+import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle, normalizeMileage, validateNotes } from './validation';
 
 /**
  * Wizard state: one module-level reactive object (no Pinia), so it survives
@@ -45,7 +45,7 @@ function stepIsValid(step: number): boolean {
         case 1:
             return Object.keys(validateServices(state.serviceIds)).length === 0;
         case 2:
-            return Object.keys(validateVehicle(state.vehicle)).length === 0;
+            return Object.keys({ ...validateVehicle(state.vehicle), ...validateNotes(state.contact.notes) }).length === 0;
         case 3:
             return Object.keys(validateDateTime(state.date, state.time)).length === 0;
         case 4:

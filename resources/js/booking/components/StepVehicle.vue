@@ -88,5 +88,20 @@ function tidyPlate(): void {
             <p id="vehicle-mileage-hint" class="booking-hint">Ungefährer Stand in km genügt.</p>
             <p v-if="errors.vehicle_mileage" id="vehicle-mileage-error" class="booking-error">{{ errors.vehicle_mileage }}</p>
         </div>
+
+        <div class="booking-field">
+            <label for="vehicle-notes" class="booking-label">Anmerkungen <span class="booking-optional">(optional)</span></label>
+            <textarea
+                id="vehicle-notes"
+                v-model="state.contact.notes"
+                class="booking-input booking-textarea"
+                rows="4"
+                maxlength="1000"
+                placeholder="z. B. Geräusche, Warnleuchten, Wünsche"
+                :aria-invalid="errors.notes ? 'true' : undefined"
+                aria-describedby="vehicle-notes-error"
+            ></textarea>
+            <p v-if="errors.notes" id="vehicle-notes-error" class="booking-error">{{ errors.notes }}</p>
+        </div>
     </fieldset>
 </template>

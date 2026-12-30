@@ -155,21 +155,6 @@ onMounted(async () => {
             <p v-if="registrationError" id="contact-registration-error" class="booking-error" role="alert">{{ registrationError }}</p>
         </div>
 
-        <div class="booking-field">
-            <label for="contact-notes" class="booking-label">Anmerkungen <span class="booking-optional">(optional)</span></label>
-            <textarea
-                id="contact-notes"
-                v-model="state.contact.notes"
-                class="booking-input booking-textarea"
-                rows="4"
-                maxlength="1000"
-                placeholder="z. B. Geräusche, Warnleuchten, Wünsche"
-                :aria-invalid="errors.notes ? 'true' : undefined"
-                aria-describedby="contact-notes-error"
-            ></textarea>
-            <p v-if="errors.notes" id="contact-notes-error" class="booking-error">{{ errors.notes }}</p>
-        </div>
-
         <div class="booking-field booking-field--checkbox">
             <input
                 id="contact-privacy"

@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { LAST_STEP, STEPS, useBooking } from '../useBooking';
-import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle } from '../validation';
+import { validateContact, validateDateTime, validateRegistration, validateServices, validateVehicle, validateNotes } from '../validation';
 import { bookingApi, ApiError } from '../api';
 import type { FieldErrors } from '../types';
 import StepServices from './StepServices.vue';
@@ -33,7 +33,7 @@ const stepComponents: Record<number, Component> = {
 /** Client validation per step (mirrors the server). */
 const validators: Record<number, () => FieldErrors> = {
     1: () => validateServices(state.serviceIds),
-    2: () => validateVehicle(state.vehicle),
+    2: () => ({ ...validateVehicle(state.vehicle), ...validateNotes(state.contact.notes) }),
     3: () => validateDateTime(state.date, state.time),
     4: () => ({ ...validateContact(state.contact), ...validateRegistration(state.vehicleRegistration, config.data?.booking.registrationRequired ?? false) }),
 };
@@ -86,7 +86,7 @@ const FIELD_STEP: Record<string, number> = {
     customer_name: 4,
     email: 4,
     phone: 4,
-    notes: 4,
+    notes: 2,
     vehicle_registration: 4,
     privacy: 4,
 };

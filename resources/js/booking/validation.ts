@@ -66,6 +66,11 @@ export function normalizeMileage(value: string): string {
     return value.trim().replace(/\s*km\.?$/i, '').replace(/[\s.\u00A0\u202F]/g, '');
 }
 
+/** Anmerkungen (optional), asked in step 2 with the vehicle. */
+export function validateNotes(notes: string): FieldErrors {
+    return notes.trim().length > 1000 ? { notes: 'Anmerkungen darf höchstens 1000 Zeichen lang sein.' } : {};
+}
+
 export function validateVehicle(vehicle: { plate: string; make: string; model: string; mileage: string }): FieldErrors {
     const errors: FieldErrors = {};
     if (vehicle.plate.trim() === '') {
@@ -94,7 +99,7 @@ export function validateDateTime(date: string | null, time: string | null): Fiel
     return date && time ? {} : { starts_at: 'Bitte wählen Sie einen Termin.' };
 }
 
-export function validateContact(contact: { name: string; email: string; phone: string; notes: string; privacy: boolean }): FieldErrors {
+export function validateContact(contact: { name: string; email: string; phone: string; privacy: boolean }): FieldErrors {
     const errors: FieldErrors = {};
     const name = contact.name.trim();
     const email = contact.email.trim();
@@ -114,9 +119,6 @@ export function validateContact(contact: { name: string; email: string; phone: s
         errors.phone = 'Bitte geben Sie Ihre Telefonnummer ein.';
     } else if (!phoneRegex.test(phone)) {
         errors.phone = 'Bitte geben Sie eine gültige Telefonnummer ein.';
-    }
-    if (contact.notes.trim().length > 1000) {
-        errors.notes = 'Anmerkungen darf höchstens 1000 Zeichen lang sein.';
     }
     if (!contact.privacy) {
         errors.privacy = 'Bitte stimmen Sie der Datenschutzerklärung zu.';
